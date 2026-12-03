@@ -1,0 +1,7 @@
+{{- /* Lists every project from data/projects.yaml, in the page's language. Usage: {{< projects >}} */ -}}
+{{- $lang := .Page.Language.Lang }}
+<div class="project-grid project-grid-full">
+  {{- range hugo.Data.projects }}
+  {{- partial "project_card.html" (dict "p" . "lang" $lang "full" true) }}
+  {{- end }}
+</div>

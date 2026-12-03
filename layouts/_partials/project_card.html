@@ -1,0 +1,22 @@
+{{- /* One project card. Params: p (project from data/projects.yaml), lang, full (show bullet points). */ -}}
+{{- $p := .p }}
+{{- $l := .lang }}
+<article class="project-card" id="{{ $p.id }}">
+  <div class="pc-meta">
+    <span class="pc-year">{{ $p.year }}</span>
+    <span class="pc-area">{{ index $p.area $l }}</span>
+    <span class="pc-team">{{ index $p.team $l }}</span>
+  </div>
+  <h3 class="pc-title">{{ index $p.title $l }}</h3>
+  <p class="pc-summary">{{ index $p.summary $l }}</p>
+  {{- if .full }}
+  <ul class="pc-points">
+    {{- range index $p.points $l }}
+    <li>{{ . }}</li>
+    {{- end }}
+  </ul>
+  {{- end }}
+  <ul class="pc-stack" aria-label="{{ i18n "tech" }}">
+    {{- range $p.stack }}<li>{{ . }}</li>{{ end }}
+  </ul>
+</article>

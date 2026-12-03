@@ -1,0 +1,80 @@
+{{- /* Custom home page: hero, focus areas, featured projects, latest posts, contact. */ -}}
+{{- $lang := site.Language.Lang }}
+{{- $img := resources.Get "images/ziad.jpg" }}
+{{- $photo := $img.Fill "360x360 Center q90" }}
+
+<section class="hero">
+  <div class="hero-text">
+    <p class="hero-kicker">{{ i18n "hero_kicker" }}</p>
+    <h1 class="hero-name">Ziad <em>Bensalim</em></h1>
+    <p class="hero-role">{{ i18n "hero_role" }}
+      <span class="hero-loc">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        {{ i18n "hero_location" }}
+      </span>
+    </p>
+    <p class="hero-intro">{{ i18n "hero_intro" }}</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{{ "projects/" | relLangURL }}">{{ i18n "btn_projects" }}</a>
+      <a class="btn" href="{{ "posts/" | relLangURL }}">{{ i18n "btn_blog" }}</a>
+      <a class="btn btn-ghost" href="{{ "cv/Ziad_Bensalim_CV.pdf" | relURL }}" download>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+        {{ i18n "btn_cv" }}
+      </a>
+    </div>
+    {{- partial "social_icons.html" (dict "align" "left") -}}
+  </div>
+  <div class="hero-photo">
+    <div class="photo-ring">
+      <img src="{{ $photo.RelPermalink }}" width="{{ $photo.Width }}" height="{{ $photo.Height }}" alt="Ziad Bensalim" draggable="false">
+    </div>
+  </div>
+</section>
+
+<section class="home-block">
+  <h2 class="block-title">{{ i18n "home_focus" }}</h2>
+  <div class="focus-grid">
+    {{- range slice "ai" "data" "eng" }}
+    <div class="focus-card">
+      <h3>{{ i18n (printf "focus_%s" .) }}</h3>
+      <p>{{ i18n (printf "focus_%s_text" .) }}</p>
+    </div>
+    {{- end }}
+  </div>
+</section>
+
+<section class="home-block">
+  <div class="block-head">
+    <h2 class="block-title">{{ i18n "home_projects" }}</h2>
+    <a class="block-link" href="{{ "projects/" | relLangURL }}">{{ i18n "home_projects_all" }} →</a>
+  </div>
+  <div class="project-grid">
+    {{- range where hugo.Data.projects "featured" true }}
+    {{- partial "project_card.html" (dict "p" . "lang" $lang "full" false) }}
+    {{- end }}
+  </div>
+</section>
+
+<section class="home-block">
+  <div class="block-head">
+    <h2 class="block-title">{{ i18n "home_posts" }}</h2>
+    <a class="block-link" href="{{ "posts/" | relLangURL }}">{{ i18n "home_posts_all" }} →</a>
+  </div>
+  <ul class="post-list">
+    {{- range first 3 (where site.RegularPages "Section" "posts") }}
+    <li>
+      <a href="{{ .RelPermalink }}">
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_medium" }}</time>
+        <span class="pl-title">{{ .Title }}</span>
+        <span class="pl-desc">{{ .Description }}</span>
+      </a>
+    </li>
+    {{- end }}
+  </ul>
+</section>
+
+<section class="home-block contact-block">
+  <h2 class="block-title">{{ i18n "home_contact_title" }}</h2>
+  <p>{{ i18n "home_contact_text" }}</p>
+  <a class="btn btn-primary" href="mailto:zdbensa@gmail.com">zdbensa@gmail.com</a>
+</section>

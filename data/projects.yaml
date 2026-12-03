@@ -1,0 +1,180 @@
+# Academic projects, taken from the CV. Each project has English (en) and German (de) text.
+# "featured: true" projects are also shown on the home page.
+
+- id: sentiment
+  year: 2026
+  featured: true
+  icon: chat
+  area: { en: "Natural Language Processing", de: "Natural Language Processing" }
+  team: { en: "Team of 2", de: "Zweierteam" }
+  title:
+    en: "Sentiment Analysis of US Public Opinion on the USA–Iran Conflict"
+    de: "Stimmungsanalyse der öffentlichen Meinung in den USA zum Konflikt zwischen den USA und dem Iran"
+  summary:
+    en: "A classical NLP pipeline that reads 23,218 YouTube comments and decides whether each one is positive, negative or neutral."
+    de: "Eine klassische NLP-Pipeline, die 23.218 YouTube-Kommentare liest und jeden als positiv, negativ oder neutral einordnet."
+  points:
+    en:
+      - "Collected the comments with the YouTube Data API and labelled them automatically with the VADER lexicon."
+      - "Preprocessing that keeps negations (“not good” must stay negative)."
+      - "Compared Bag-of-Words vs. TF-IDF and Logistic Regression vs. Linear SVM, with 5-fold cross-validation and grid search."
+      - "Best model: 80.2% accuracy (weighted F1: 80.3%), shown in an interactive Streamlit demo."
+    de:
+      - "Kommentare über die YouTube Data API gesammelt und automatisch mit dem VADER-Lexikon gelabelt."
+      - "Vorverarbeitung, die Verneinungen erhält („nicht gut“ muss negativ bleiben)."
+      - "Bag-of-Words vs. TF-IDF und Logistische Regression vs. lineare SVM verglichen, mit 5-facher Kreuzvalidierung und Grid Search."
+      - "Bestes Modell: 80,2 % Accuracy (gewichteter F1-Score: 80,3 %), präsentiert in einer interaktiven Streamlit-Demo."
+  stack: [Python, scikit-learn, VADER, Streamlit, YouTube Data API]
+
+- id: lipsync
+  year: 2026
+  featured: true
+  icon: wave
+  area: { en: "Deep Learning", de: "Deep Learning" }
+  team: { en: "Team of 2", de: "Zweierteam" }
+  title:
+    en: "Automatic Lip Synchronisation for Animation with a Conditional GAN"
+    de: "Automatische Lippensynchronisation für Animationen mit einem Conditional GAN"
+  summary:
+    en: "A generative model that listens to speech and draws the matching mouth movements, trained from a single 10-second video."
+    de: "Ein generatives Modell, das Sprache hört und die passenden Mundbewegungen zeichnet – trainiert mit einem einzigen 10-Sekunden-Video."
+  points:
+    en:
+      - "Designed and trained a conditional GAN from scratch: an audio CNN encoder, a U-Net-style generator and a PatchGAN discriminator (about 10.7M parameters)."
+      - "The predicted mouth opening correlated with the real one at r = 0.967."
+      - "Added k-NN retrieval in the audio latent space to produce a sharp final video."
+    de:
+      - "Ein Conditional GAN von Grund auf entworfen und trainiert: CNN-Audio-Encoder, Generator im U-Net-Stil und PatchGAN-Diskriminator (rund 10,7 Mio. Parameter)."
+      - "Die vorhergesagte Mundöffnung korrelierte mit der echten bei r = 0,967."
+      - "k-NN-Suche im latenten Audioraum ergänzt, um ein scharfes finales Video zu erzeugen."
+  stack: [Python, TensorFlow, Keras, NumPy, Google Colab]
+
+- id: football
+  year: 2026
+  featured: true
+  icon: ball
+  area: { en: "Object-Oriented Programming", de: "Objektorientierte Programmierung" }
+  team: { en: "Team of 2", de: "Zweierteam" }
+  title:
+    en: "Football Match Analytics with xG, xT and VAEP"
+    de: "Fußballspielanalyse mit xG, xT und VAEP"
+  summary:
+    en: "An object-oriented model that gives a value to every on-ball action of a Botola Pro match."
+    de: "Ein objektorientiertes Modell, das jeder Ballaktion eines Spiels der Botola Pro einen Wert gibt."
+  points:
+    en:
+      - "Designed with UML, encapsulation, inheritance, polymorphism and the Strategy pattern, so each metric (xG, xT, VAEP) is a swappable strategy."
+      - "Our xG model correlated with StatsBomb at r = 0.771 on the match's 22 shots."
+    de:
+      - "Mit UML, Kapselung, Vererbung, Polymorphie und dem Strategy-Muster entworfen, sodass jede Kennzahl (xG, xT, VAEP) eine austauschbare Strategie ist."
+      - "Unser xG-Modell korrelierte bei den 22 Schüssen des Spiels mit StatsBomb bei r = 0,771."
+  stack: [Python, Matplotlib, UML]
+
+- id: optimisation
+  year: 2026
+  featured: false
+  icon: curve
+  area: { en: "Mathematics & Python for Data Science", de: "Mathematik & Python für Data Science" }
+  team: { en: "Group of 6", de: "Sechsergruppe" }
+  title:
+    en: "Non-linear Optimisation with SciPy: BFGS vs. Nelder–Mead"
+    de: "Nichtlineare Optimierung mit SciPy: BFGS vs. Nelder-Mead"
+  summary:
+    en: "A comparison of two classic optimisation methods on the Rosenbrock function, a famous test problem with a narrow curved valley."
+    de: "Ein Vergleich zweier klassischer Optimierungsverfahren an der Rosenbrock-Funktion, einem bekannten Testproblem mit einem schmalen, gekrümmten Tal."
+  points:
+    en:
+      - "Ran both methods from three different starting points."
+      - "BFGS needed 3–5× fewer function evaluations than Nelder–Mead."
+      - "An analytical gradient beat finite differences."
+    de:
+      - "Beide Verfahren von drei verschiedenen Startpunkten aus getestet."
+      - "BFGS benötigte 3- bis 5-mal weniger Funktionsauswertungen als Nelder-Mead."
+      - "Ein analytischer Gradient war besser als finite Differenzen."
+  stack: [Python, SciPy]
+
+- id: iot
+  year: 2025
+  featured: false
+  icon: chip
+  area: { en: "NoSQL Databases", de: "NoSQL-Datenbanken" }
+  team: { en: "Team of 2", de: "Zweierteam" }
+  title:
+    en: "IoT Remote Command System with Redis"
+    de: "IoT-Fernsteuerungssystem mit Redis"
+  summary:
+    en: "A command-and-response system for connected devices, built on Redis, with a live web dashboard."
+    de: "Ein Befehls- und Antwortsystem für vernetzte Geräte auf Basis von Redis, mit einem Live-Web-Dashboard."
+  points:
+    en:
+      - "Priority queues, automatic retries (up to 3) and SHA-256 duplicate prevention."
+      - "Handles devices that are offline and delivers their commands later."
+      - "Flask dashboard with an execution log and live statistics; all 6 test scenarios passed."
+    de:
+      - "Prioritätswarteschlangen, automatische Wiederholungen (bis zu 3) und Duplikatschutz per SHA-256."
+      - "Berücksichtigt Geräte, die offline sind, und stellt ihre Befehle später zu."
+      - "Flask-Dashboard mit Ausführungsprotokoll und Live-Statistiken; alle 6 Testszenarien bestanden."
+  stack: [Python, Redis, Flask, HTML/CSS/JS]
+
+- id: biglog
+  year: 2025
+  featured: false
+  icon: stack
+  area: { en: "Big Data Ecosystems", de: "Big-Data-Ökosysteme" }
+  team: { en: "Individual", de: "Einzelprojekt" }
+  title:
+    en: "Web Log Analysis with Hadoop and Spark"
+    de: "Webserver-Log-Analyse mit Hadoop und Spark"
+  summary:
+    en: "A small Hadoop/Spark cluster in Docker that analyses Apache web server logs."
+    de: "Ein kleiner Hadoop/Spark-Cluster in Docker, der Logdateien eines Apache-Webservers analysiert."
+  points:
+    en:
+      - "Deployed a Hadoop/Spark pseudo-cluster in Docker and loaded the access logs into HDFS."
+      - "Counted requests per HTTP status code with a MapReduce job (Hadoop Streaming) on YARN."
+      - "Used PySpark (DataFrame API) to find the most active client IPs, the most requested URLs and the 404/500 errors."
+    de:
+      - "Einen Hadoop/Spark-Pseudo-Cluster in Docker aufgesetzt und die Access-Logs in HDFS geladen."
+      - "Anfragen pro HTTP-Statuscode mit einem MapReduce-Job (Hadoop Streaming) auf YARN gezählt."
+      - "Mit PySpark (DataFrame-API) die aktivsten Client-IPs, die meistaufgerufenen URLs und die 404/500-Fehler ermittelt."
+  stack: [Docker, HDFS, MapReduce, YARN, PySpark]
+
+- id: rental
+  year: 2025
+  featured: false
+  icon: car
+  area: { en: "Object-Oriented Programming in C++", de: "Objektorientierte Programmierung in C++" }
+  team: { en: "Individual", de: "Einzelprojekt" }
+  title:
+    en: "Vehicle Rental Management System"
+    de: "Verwaltungssystem für eine Autovermietung"
+  summary:
+    en: "A console application to manage a vehicle rental business."
+    de: "Eine Konsolenanwendung zur Verwaltung einer Fahrzeugvermietung."
+  points:
+    en:
+      - "Built on a class hierarchy using inheritance and polymorphism."
+      - "Custom exceptions, templates and STL containers."
+    de:
+      - "Aufgebaut auf einer Klassenhierarchie mit Vererbung und Polymorphie."
+      - "Eigene Exceptions, Templates und STL-Container."
+  stack: [C++, STL]
+
+- id: weather
+  year: 2024
+  featured: false
+  icon: sun
+  area: { en: "Computer Architecture", de: "Rechnerarchitektur" }
+  team: { en: "Team of 2", de: "Zweierteam" }
+  title:
+    en: "Mini Weather Station with Arduino"
+    de: "Mini-Wetterstation mit Arduino"
+  summary:
+    en: "A small device that measures temperature and humidity and shows them in real time."
+    de: "Ein kleines Gerät, das Temperatur und Luftfeuchtigkeit misst und in Echtzeit anzeigt."
+  points:
+    en:
+      - "Reads a DHT11 sensor and shows the values on an I2C LCD screen."
+    de:
+      - "Liest einen DHT11-Sensor aus und zeigt die Werte auf einem I2C-LCD-Display an."
+  stack: [Arduino, C/C++, DHT11, I2C LCD]

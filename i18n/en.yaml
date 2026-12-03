@@ -1,0 +1,44 @@
+- id: hero_kicker
+  translation: "Hello, I'm"
+- id: hero_role
+  translation: "CS student & Software Engineering Intern"
+- id: hero_location
+  translation: "Khouribga, Morocco"
+- id: hero_intro
+  translation: "I study Computer Engineering and Artificial Intelligence and I'm doing my first internship on a real software team. I like building things end to end, from a machine-learning model to the pipeline that ships it, and I write down everything I learn on the way."
+- id: btn_projects
+  translation: "See my projects"
+- id: btn_blog
+  translation: "Read the blog"
+- id: btn_cv
+  translation: "Download CV"
+- id: home_focus
+  translation: "What I work with"
+- id: home_projects
+  translation: "Selected projects"
+- id: home_projects_all
+  translation: "All projects"
+- id: home_posts
+  translation: "Latest writing"
+- id: home_posts_all
+  translation: "All posts"
+- id: home_contact_title
+  translation: "Let's talk"
+- id: home_contact_text
+  translation: "I'm open to internships, student projects and a good conversation about AI, data or software engineering."
+- id: focus_ai
+  translation: "AI & Data Science"
+- id: focus_ai_text
+  translation: "Machine learning, deep learning and NLP with scikit-learn, TensorFlow, Keras and PyTorch."
+- id: focus_data
+  translation: "Big Data & Databases"
+- id: focus_data_text
+  translation: "Hadoop, Spark, Kafka and Hive, plus SQL and NoSQL databases like MongoDB, Redis and Neo4j."
+- id: focus_eng
+  translation: "Software Engineering"
+- id: focus_eng_text
+  translation: "Python, Java, C/C++ and JavaScript; Git, GitHub Actions, Docker and Linux in a real team."
+- id: tech
+  translation: "Tech"
+- id: footer_built
+  translation: "Built with Hugo & PaperMod, hosted on GitHub Pages."

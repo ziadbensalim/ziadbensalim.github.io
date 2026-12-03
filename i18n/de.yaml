@@ -1,0 +1,44 @@
+- id: hero_kicker
+  translation: "Hallo, ich bin"
+- id: hero_role
+  translation: "Informatikstudent & Praktikant in der Softwareentwicklung"
+- id: hero_location
+  translation: "Khouribga, Marokko"
+- id: hero_intro
+  translation: "Ich studiere Computer Engineering und Künstliche Intelligenz und mache gerade mein erstes Praktikum in einem echten Softwareteam. Ich baue gern Dinge von Anfang bis Ende, vom Machine-Learning-Modell bis zur Pipeline, die es ausliefert, und ich schreibe alles auf, was ich dabei lerne."
+- id: btn_projects
+  translation: "Meine Projekte"
+- id: btn_blog
+  translation: "Zum Blog"
+- id: btn_cv
+  translation: "Lebenslauf herunterladen"
+- id: home_focus
+  translation: "Womit ich arbeite"
+- id: home_projects
+  translation: "Ausgewählte Projekte"
+- id: home_projects_all
+  translation: "Alle Projekte"
+- id: home_posts
+  translation: "Neueste Beiträge"
+- id: home_posts_all
+  translation: "Alle Beiträge"
+- id: home_contact_title
+  translation: "Kontakt"
+- id: home_contact_text
+  translation: "Ich freue mich über Praktika, studentische Projekte und gute Gespräche über KI, Daten oder Softwareentwicklung."
+- id: focus_ai
+  translation: "KI & Data Science"
+- id: focus_ai_text
+  translation: "Machine Learning, Deep Learning und NLP mit scikit-learn, TensorFlow, Keras und PyTorch."
+- id: focus_data
+  translation: "Big Data & Datenbanken"
+- id: focus_data_text
+  translation: "Hadoop, Spark, Kafka und Hive sowie SQL- und NoSQL-Datenbanken wie MongoDB, Redis und Neo4j."
+- id: focus_eng
+  translation: "Softwareentwicklung"
+- id: focus_eng_text
+  translation: "Python, Java, C/C++ und JavaScript; Git, GitHub Actions, Docker und Linux in einem echten Team."
+- id: tech
+  translation: "Technologien"
+- id: footer_built
+  translation: "Erstellt mit Hugo & PaperMod, gehostet auf GitHub Pages."

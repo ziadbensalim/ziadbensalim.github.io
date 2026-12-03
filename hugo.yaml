@@ -1,0 +1,113 @@
+baseURL: "https://ziadbensalim.github.io/"
+title: "Ziad Bensalim"
+theme: PaperMod
+pagination:
+  pagerSize: 8
+
+enableRobotsTXT: true
+enableEmoji: false
+buildDrafts: false
+buildFuture: false
+
+defaultContentLanguage: en
+defaultContentLanguageInSubdir: false
+
+outputs:
+  home: [HTML, RSS, JSON]
+
+minify:
+  disableXML: true
+  minifyOutput: true
+
+markup:
+  goldmark:
+    renderer:
+      unsafe: true
+  highlight:
+    noClasses: false
+    codeFences: true
+    guessSyntax: false
+    lineNos: false
+
+params:
+  env: production
+  author: "Ziad Bensalim"
+  defaultTheme: auto
+  displayFullLangName: true
+  disableThemeToggle: false
+  ShowReadingTime: true
+  ShowShareButtons: false
+  ShowPostNavLinks: true
+  ShowBreadCrumbs: true
+  ShowCodeCopyButtons: true
+  ShowWordCount: false
+  ShowRssButtonInSectionTermList: true
+  ShowToc: true
+  TocOpen: false
+  ShowAllPagesInArchive: false
+  disableSpecial1stPost: true
+  hideFooter: false
+  mainSections: [posts]
+  assets:
+    disableHLJS: true
+    favicon: "/favicon.svg"
+    favicon16x16: "/favicon.svg"
+    favicon32x32: "/favicon.svg"
+    apple_touch_icon: "/apple-touch-icon.png"
+  label:
+    text: "Ziad Bensalim"
+    icon: "/favicon.svg"
+    iconHeight: 28
+  profileMode:
+    enabled: true
+    imageUrl: "images/ziad.jpg"
+    imageTitle: "Ziad Bensalim"
+  socialIcons:
+    - name: github
+      title: GitHub
+      url: "https://github.com/ziadbensalim"
+    - name: email
+      title: Email
+      url: "mailto:zdbensa@gmail.com"
+    - name: rss
+      title: RSS
+      url: "/index.xml"
+  fuseOpts:
+    isCaseSensitive: false
+    shouldSort: true
+    location: 0
+    distance: 1000
+    threshold: 0.4
+    minMatchCharLength: 2
+    keys: ["title", "permalink", "summary", "content"]
+
+languages:
+  en:
+    label: "English"
+    weight: 1
+    params:
+      languageAltTitle: "English"
+      description: "Ziad Bensalim: CS student and software engineering intern from Khouribga, Morocco. Projects in AI, NLP, big data and web, plus a blog about what I learn."
+    menus:
+      main:
+        - { identifier: about, name: About, url: /about/, weight: 10 }
+        - { identifier: projects, name: Projects, url: /projects/, weight: 20 }
+        - { identifier: blog, name: Blog, url: /posts/, weight: 30 }
+        - { identifier: resume, name: Resume, url: /resume/, weight: 40 }
+        - { identifier: search, name: Search, url: /search/, weight: 50 }
+  de:
+    label: "Deutsch"
+    weight: 2
+    params:
+      languageAltTitle: "Deutsch"
+      description: "Ziad Bensalim: Informatikstudent und Praktikant in der Softwareentwicklung aus Khouribga, Marokko. Projekte in KI, NLP, Big Data und Web, dazu ein Blog über das, was ich lerne."
+    menus:
+      main:
+        - { identifier: about, name: Über mich, url: /de/about/, weight: 10 }
+        - { identifier: projects, name: Projekte, url: /de/projects/, weight: 20 }
+        - { identifier: blog, name: Blog, url: /de/posts/, weight: 30 }
+        - { identifier: resume, name: Lebenslauf, url: /de/resume/, weight: 40 }
+        - { identifier: search, name: Suche, url: /de/search/, weight: 50 }
+
+taxonomies:
+  tag: tags
