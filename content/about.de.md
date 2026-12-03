@@ -1,6 +1,6 @@
 ---
 title: "Über mich"
-description: "Wer ich bin, was ich studiere und was ich gerade lerne."
+description: "Wer ich bin, was ich baue und wie ich arbeite."
 url: /de/about/
 ShowToc: false
 ShowReadingTime: false
@@ -8,13 +8,25 @@ ShowBreadCrumbs: false
 hideMeta: true
 ---
 
-<p class="lead">Ich bin Ziad, Informatikstudent aus Khouribga in Marokko. Ich möchte verstehen, wie Dinge wirklich funktionieren, und sie dann selbst bauen.</p>
+<p class="lead">Ich bin Ziad Bensalim, Fullstack Software Engineer aus Khouribga in Marokko. Ich entwickle Webanwendungen von Anfang bis Ende, und mir ist genauso wichtig, wie sie ausgeliefert und abgesichert werden, wie die Funktionen selbst.</p>
 
-Mein Bachelorstudium in **Computer Engineering und Künstlicher Intelligenz** an der Universität Sultan Moulay Slimane in Khouribga (2022–2026) hat mir die Theorie beigebracht: Machine Learning, Deep Learning, NLP, Datenbanken, Big Data und objektorientiertes Design. Meine Projekte haben mir die Praxis beigebracht: Ich habe ein GAN trainiert, das Lippenbewegungen aus Audio erzeugt, einen Stimmungsklassifikator für mehr als 23.000 YouTube-Kommentare gebaut und einen kleinen Hadoop- und Spark-Cluster in Docker aufgesetzt, um Webserver-Logs zu analysieren.
+Auf der Produktseite arbeite ich im gesamten Stack: Oberflächen mit React und Next.js, APIs mit Node.js, Laravel oder Flask und Daten in SQL- und NoSQL-Datenbanken. Auf der Auslieferungsseite richte ich die Automatisierung ein, die eine Codebasis gesund hält: Git- und Pull-Request-Workflows, CI-Pipelines mit GitHub Actions, automatisierte Abhängigkeits-Scans und sorgfältige, überprüfte Updates.
 
-Zurzeit mache ich mein **erstes Praktikum als Praktikant in der Softwareentwicklung** in einem echten Entwicklungsteam. Das ist eine ganz andere Welt als Uni-Projekte: eine große Codebasis, die ich nicht selbst geschrieben habe, Teamkollegen, die meine Arbeit prüfen, und Änderungen, die echte Nutzer sehen. In wenigen Wochen habe ich meinen ersten Pull Request erstellt, einen Sicherheitsscanner in unsere Build-Pipelines eingebaut und jede kritische Schwachstelle behoben, die er gefunden hat. Über jeden dieser Schritte schreibe ich [in meinem Blog](/de/posts/), in einfachen Worten, so wie ich es mir selbst erklärt gewünscht hätte.
+Mein akademischer Hintergrund liegt in **Computer Engineering und Künstlicher Intelligenz**. Er gibt mir einen zweiten Werkzeugkasten, den viele Webentwickler nicht haben: Machine Learning, Deep Learning, NLP und Big Data. Ich habe ein Conditional GAN trainiert, das Lippenbewegungen aus Audio erzeugt, einen Stimmungsklassifikator für mehr als 23.000 YouTube-Kommentare gebaut und Hadoop- und Spark-Jobs auf einem containerisierten Cluster ausgeführt. Diese Arbeiten finden Sie auf meiner [Projektseite](/de/projects/).
 
-Was mir wichtig ist: klarer Code, erst verstehen und dann ändern, und Dinge ein bisschen besser hinterlassen, als ich sie vorgefunden habe.
+In meinem [Blog](/de/posts/) schreibe ich praxisnahe Anleitungen über meine tägliche Arbeit als Entwickler: sich schnell in große Codebasen einarbeiten, Git-Workflows, CI/CD und Abhängigkeitssicherheit. Ich schreibe sie so, wie ich selbst gern Dokumentation lese: klare Schritte, echte Befehle und die Gründe dahinter.
+
+Wie ich arbeite: erst das System verstehen, dann ändern, vor und nach jeder Änderung messen und die Codebasis etwas besser hinterlassen, als ich sie vorgefunden habe.
+
+## Erfahrung
+
+<ul class="timeline">
+  <li>
+    <span class="tl-when">Seit November 2026</span>
+    <span class="tl-what">Software Engineering Intern</span>
+    <span class="tl-where">Fullstack-Webentwicklung in einem Produktteam (Next.js, Node.js). Automatisierte Abhängigkeits-Scans mit Trivy in die CI-Pipelines von fünf Repositories integriert und alle 17 kritischen Schwachstellen in drei Anwendungen durch kontrollierte Abhängigkeits-Updates behoben, ohne Regressionen.</span>
+  </li>
+</ul>
 
 ## Ausbildung
 
@@ -31,36 +43,26 @@ Was mir wichtig ist: klarer Code, erst verstehen und dann ändern, und Dinge ein
   </li>
 </ul>
 
-## Erfahrung
-
-<ul class="timeline">
-  <li>
-    <span class="tl-when">Seit November 2026</span>
-    <span class="tl-what">Praktikant in der Softwareentwicklung</span>
-    <span class="tl-where">Mitarbeit in einem Team, das Webanwendungen entwickelt (Next.js, Node.js). Git-Workflow und Pull Requests, CI mit GitHub Actions, Abhängigkeitssicherheit mit Trivy.</span>
-  </li>
-</ul>
-
 ## Sprachen
 
 - **Arabisch**: Muttersprache
-- **Englisch**: C1 (TOEFL iBT 100/120, März 2026)
-- **Französisch**: fließend (C1), die Unterrichtssprache meines Studiums
-- **Deutsch**: A1–A2, ich lerne gerade (diese Website ist auch meine Übung)
+- **Englisch**: C1 (TOEFL iBT 100/120)
+- **Französisch**: fließend (C1)
+- **Deutsch**: B1
 
 ## Kenntnisse
 
 <div class="skill-groups">
   <div class="skill-group"><h4>Programmierung</h4><p>Python, C, C++, Java, JavaScript, SQL</p></div>
-  <div class="skill-group"><h4>Web</h4><p>HTML5, CSS, PHP, Laravel, Flask, Streamlit</p></div>
+  <div class="skill-group"><h4>Web</h4><p>Next.js, React, Node.js, HTML5, CSS, PHP, Laravel, Flask, Streamlit</p></div>
+  <div class="skill-group"><h4>Datenbanken</h4><p>Relational (SQL); NoSQL: MongoDB, Redis, Cassandra, Neo4j</p></div>
+  <div class="skill-group"><h4>CI/CD & Sicherheit</h4><p>GitHub Actions, Trivy (Abhängigkeits-Scans), npm und semantische Versionierung, Code-Review-Workflows</p></div>
   <div class="skill-group"><h4>KI & Data Science</h4><p>Machine Learning, Deep Learning, Natural Language Processing</p></div>
   <div class="skill-group"><h4>Bibliotheken</h4><p>NumPy, Pandas, SciPy, Matplotlib, scikit-learn, TensorFlow, Keras, PyTorch, NLTK, spaCy, Hugging Face Transformers</p></div>
-  <div class="skill-group"><h4>Datenbanken</h4><p>Relational (SQL); NoSQL: MongoDB, Redis, Cassandra, Neo4j</p></div>
   <div class="skill-group"><h4>Big Data</h4><p>Hadoop (HDFS, MapReduce, YARN), Spark (PySpark), Kafka, Hive, HBase</p></div>
-  <div class="skill-group"><h4>Werkzeuge</h4><p>Git & GitHub, GitHub Actions, Docker, Linux & Bash, Jupyter, Arduino, LaTeX, UML</p></div>
-  <div class="skill-group"><h4>Sicherheit & DevOps</h4><p>CI-Pipelines, Trivy (Abhängigkeits-Scans), semantische Versionierung, npm</p></div>
+  <div class="skill-group"><h4>Werkzeuge</h4><p>Git & GitHub, Docker, Linux & Bash, Jupyter, Arduino, LaTeX, UML</p></div>
 </div>
 
 ## Kontakt
 
-Am besten erreichen Sie mich per E-Mail: **[zdbensa@gmail.com](mailto:zdbensa@gmail.com)**. Meinen Code finden Sie auf **[GitHub](https://github.com/ziadbensalim)**.
+Ich bin offen für Projekte und Jobangebote. Am besten erreichen Sie mich per E-Mail: **[zdbensa@gmail.com](mailto:zdbensa@gmail.com)**. Meinen Code finden Sie auf **[GitHub](https://github.com/ziadbensalim)**.

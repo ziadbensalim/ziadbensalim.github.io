@@ -54,6 +54,7 @@ params:
     favicon16x16: "/favicon.svg"
     favicon32x32: "/favicon.svg"
     apple_touch_icon: "/apple-touch-icon.png"
+    safari_pinned_tab: "/favicon.svg"
   label:
     text: "Ziad Bensalim"
     icon: "/favicon.svg"
@@ -87,7 +88,7 @@ languages:
     weight: 1
     params:
       languageAltTitle: "English"
-      description: "Ziad Bensalim: CS student and software engineering intern from Khouribga, Morocco. Projects in AI, NLP, big data and web, plus a blog about what I learn."
+      description: "Ziad Bensalim, Fullstack Software Engineer from Khouribga, Morocco. Web applications, CI/CD and dependency security, AI and data projects, and practical engineering guides."
     menus:
       main:
         - { identifier: about, name: About, url: /about/, weight: 10 }
@@ -100,7 +101,7 @@ languages:
     weight: 2
     params:
       languageAltTitle: "Deutsch"
-      description: "Ziad Bensalim: Informatikstudent und Praktikant in der Softwareentwicklung aus Khouribga, Marokko. Projekte in KI, NLP, Big Data und Web, dazu ein Blog über das, was ich lerne."
+      description: "Ziad Bensalim, Fullstack Software Engineer aus Khouribga, Marokko. Webanwendungen, CI/CD und Abhängigkeitssicherheit, KI- und Datenprojekte sowie praxisnahe Anleitungen."
     menus:
       main:
         - { identifier: about, name: Über mich, url: /de/about/, weight: 10 }

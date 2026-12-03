@@ -15,9 +15,10 @@ hideMeta: true
 
 ## Auf einen Blick
 
+- **Rolle**: Fullstack Software Engineer
+- **Erfahrung**: Software Engineering Intern, Fullstack-Webentwicklung (seit November 2026)
 - **Ausbildung**: Bachelor in Computer Engineering und Künstlicher Intelligenz, Universität Sultan Moulay Slimane, Khouribga (2022–2026, Note: Bien)
-- **Erfahrung**: Praktikant in der Softwareentwicklung (seit November 2026)
-- **Sprachen**: Arabisch (Muttersprache), Englisch (C1, TOEFL iBT 100/120), Französisch (C1), Deutsch (A1–A2)
-- **Schwerpunkte**: Machine Learning, Deep Learning, NLP, Big Data, Softwareentwicklung
+- **Sprachen**: Arabisch (Muttersprache), Englisch (C1, TOEFL iBT 100/120), Französisch (C1), Deutsch (B1)
+- **Schwerpunkte**: Fullstack-Webentwicklung, CI/CD und Abhängigkeitssicherheit, Machine Learning und Data Engineering
 
 Details zu jedem Projekt finden Sie auf der [Projektseite](/de/projects/), mehr über mich auf der Seite [Über mich](/de/about/).

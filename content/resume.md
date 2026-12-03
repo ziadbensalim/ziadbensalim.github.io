@@ -15,9 +15,10 @@ hideMeta: true
 
 ## At a glance
 
+- **Role**: Fullstack Software Engineer
+- **Experience**: Software Engineering Intern, fullstack web development (since November 2026)
 - **Education**: Bachelor's Degree in Computer Engineering and Artificial Intelligence, Sultan Moulay Slimane University, Khouribga (2022–2026, grade: Bien)
-- **Experience**: Software Engineering Intern (since November 2026)
-- **Languages**: Arabic (native), English (C1, TOEFL iBT 100/120), French (C1), German (A1–A2)
-- **Focus**: machine learning, deep learning, NLP, big data, software engineering
+- **Languages**: Arabic (native), English (C1, TOEFL iBT 100/120), French (C1), German (B1)
+- **Focus**: fullstack web development, CI/CD and dependency security, machine learning and data engineering
 
 You can find the details of every project on the [projects page](/projects/), and more about me on the [about page](/about/).

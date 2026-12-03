@@ -1,11 +1,11 @@
 - id: hero_kicker
   translation: "Hello, I'm"
 - id: hero_role
-  translation: "CS student & Software Engineering Intern"
+  translation: "Fullstack Software Engineer"
 - id: hero_location
   translation: "Khouribga, Morocco"
 - id: hero_intro
-  translation: "I study Computer Engineering and Artificial Intelligence and I'm doing my first internship on a real software team. I like building things end to end, from a machine-learning model to the pipeline that ships it, and I write down everything I learn on the way."
+  translation: "I build web applications end to end, from the interface to the API and the database, and the pipelines that ship them safely. My background in artificial intelligence and data engineering lets me add machine learning where it brings real value. On this site I share my projects and practical guides from my day-to-day engineering work."
 - id: btn_projects
   translation: "See my projects"
 - id: btn_blog
@@ -19,26 +19,24 @@
 - id: home_projects_all
   translation: "All projects"
 - id: home_posts
-  translation: "Latest writing"
+  translation: "Latest articles"
 - id: home_posts_all
-  translation: "All posts"
+  translation: "All articles"
 - id: home_contact_title
-  translation: "Let's talk"
+  translation: "Let's work together"
 - id: home_contact_text
-  translation: "I'm open to internships, student projects and a good conversation about AI, data or software engineering."
+  translation: "I'm open to project and job opportunities. If you're building something interesting, I'd be glad to hear about it."
+- id: focus_web
+  translation: "Fullstack Development"
+- id: focus_web_text
+  translation: "Web applications with Next.js, React, Node.js, Laravel and Flask, backed by SQL and NoSQL databases like MongoDB and Redis."
+- id: focus_ops
+  translation: "CI/CD & Security"
+- id: focus_ops_text
+  translation: "Git workflows, GitHub Actions pipelines, Docker and Linux, with automated dependency scanning and safe upgrades."
 - id: focus_ai
-  translation: "AI & Data Science"
+  translation: "AI & Data Engineering"
 - id: focus_ai_text
-  translation: "Machine learning, deep learning and NLP with scikit-learn, TensorFlow, Keras and PyTorch."
-- id: focus_data
-  translation: "Big Data & Databases"
-- id: focus_data_text
-  translation: "Hadoop, Spark, Kafka and Hive, plus SQL and NoSQL databases like MongoDB, Redis and Neo4j."
-- id: focus_eng
-  translation: "Software Engineering"
-- id: focus_eng_text
-  translation: "Python, Java, C/C++ and JavaScript; Git, GitHub Actions, Docker and Linux in a real team."
+  translation: "Machine learning, deep learning and NLP with scikit-learn, TensorFlow and PyTorch; big data with Hadoop and Spark."
 - id: tech
   translation: "Tech"
-- id: footer_built
-  translation: "Built with Hugo & PaperMod, hosted on GitHub Pages."

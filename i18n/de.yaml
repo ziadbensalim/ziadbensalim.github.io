@@ -1,11 +1,11 @@
 - id: hero_kicker
   translation: "Hallo, ich bin"
 - id: hero_role
-  translation: "Informatikstudent & Praktikant in der Softwareentwicklung"
+  translation: "Fullstack Software Engineer"
 - id: hero_location
   translation: "Khouribga, Marokko"
 - id: hero_intro
-  translation: "Ich studiere Computer Engineering und Künstliche Intelligenz und mache gerade mein erstes Praktikum in einem echten Softwareteam. Ich baue gern Dinge von Anfang bis Ende, vom Machine-Learning-Modell bis zur Pipeline, die es ausliefert, und ich schreibe alles auf, was ich dabei lerne."
+  translation: "Ich entwickle Webanwendungen von Anfang bis Ende, von der Oberfläche über die API bis zur Datenbank, und die Pipelines, die sie sicher ausliefern. Mein Hintergrund in Künstlicher Intelligenz und Data Engineering erlaubt mir, Machine Learning dort einzusetzen, wo es echten Mehrwert bringt. Auf dieser Website teile ich meine Projekte und praxisnahe Anleitungen aus meiner täglichen Arbeit als Entwickler."
 - id: btn_projects
   translation: "Meine Projekte"
 - id: btn_blog
@@ -19,26 +19,24 @@
 - id: home_projects_all
   translation: "Alle Projekte"
 - id: home_posts
-  translation: "Neueste Beiträge"
+  translation: "Neueste Artikel"
 - id: home_posts_all
-  translation: "Alle Beiträge"
+  translation: "Alle Artikel"
 - id: home_contact_title
-  translation: "Kontakt"
+  translation: "Lassen Sie uns zusammenarbeiten"
 - id: home_contact_text
-  translation: "Ich freue mich über Praktika, studentische Projekte und gute Gespräche über KI, Daten oder Softwareentwicklung."
+  translation: "Ich bin offen für Projekte und Jobangebote. Wenn Sie an etwas Spannendem arbeiten, freue ich mich, davon zu hören."
+- id: focus_web
+  translation: "Fullstack-Entwicklung"
+- id: focus_web_text
+  translation: "Webanwendungen mit Next.js, React, Node.js, Laravel und Flask, gestützt auf SQL- und NoSQL-Datenbanken wie MongoDB und Redis."
+- id: focus_ops
+  translation: "CI/CD & Sicherheit"
+- id: focus_ops_text
+  translation: "Git-Workflows, GitHub-Actions-Pipelines, Docker und Linux, mit automatisierten Abhängigkeits-Scans und sicheren Updates."
 - id: focus_ai
-  translation: "KI & Data Science"
+  translation: "KI & Data Engineering"
 - id: focus_ai_text
-  translation: "Machine Learning, Deep Learning und NLP mit scikit-learn, TensorFlow, Keras und PyTorch."
-- id: focus_data
-  translation: "Big Data & Datenbanken"
-- id: focus_data_text
-  translation: "Hadoop, Spark, Kafka und Hive sowie SQL- und NoSQL-Datenbanken wie MongoDB, Redis und Neo4j."
-- id: focus_eng
-  translation: "Softwareentwicklung"
-- id: focus_eng_text
-  translation: "Python, Java, C/C++ und JavaScript; Git, GitHub Actions, Docker und Linux in einem echten Team."
+  translation: "Machine Learning, Deep Learning und NLP mit scikit-learn, TensorFlow und PyTorch; Big Data mit Hadoop und Spark."
 - id: tech
   translation: "Technologien"
-- id: footer_built
-  translation: "Erstellt mit Hugo & PaperMod, gehostet auf GitHub Pages."

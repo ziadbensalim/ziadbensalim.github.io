@@ -1,6 +1,6 @@
 ---
 title: "Projekte"
-description: "Studienprojekte in KI, NLP, Big Data, Datenbanken und Softwaredesign, von 2024 bis 2026."
+description: "Ausgewählte Projekte in Machine Learning, NLP, Big Data, Datenbanken und Softwaredesign."
 url: /de/projects/
 ShowToc: false
 ShowReadingTime: false
@@ -8,6 +8,6 @@ ShowBreadCrumbs: false
 hideMeta: true
 ---
 
-Die meisten dieser Projekte sind während meines Bachelorstudiums entstanden, allein oder in kleinen Teams. Jede Karte zeigt, was das Projekt macht, was ich dabei gelernt habe und welche Werkzeuge dahinterstehen.
+Eine Auswahl von Projekten aus den Jahren 2024 bis 2026, allein oder in kleinen Teams umgesetzt. Jede Karte fasst das Problem, den Ansatz, die Ergebnisse und die eingesetzte Technologie zusammen.
 
 {{< projects >}}
