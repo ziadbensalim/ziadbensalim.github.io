@@ -88,7 +88,7 @@ languages:
     weight: 1
     params:
       languageAltTitle: "English"
-      description: "Ziad Bensalim, Fullstack Software Engineer from Khouribga, Morocco. Web applications, CI/CD and dependency security, AI and data projects, and practical engineering guides."
+      description: "Ziad Bensalim, Fullstack Software Engineer based in Khouribga, Morocco. Projects, experience and practical engineering guides."
     menus:
       main:
         - { identifier: about, name: About, url: /about/, weight: 10 }
@@ -101,7 +101,7 @@ languages:
     weight: 2
     params:
       languageAltTitle: "Deutsch"
-      description: "Ziad Bensalim, Fullstack Software Engineer aus Khouribga, Marokko. Webanwendungen, CI/CD und Abhängigkeitssicherheit, KI- und Datenprojekte sowie praxisnahe Anleitungen."
+      description: "Ziad Bensalim, Fullstack Software Engineer aus Khouribga, Marokko. Projekte, Berufserfahrung und praxisnahe Engineering-Anleitungen."
     menus:
       main:
         - { identifier: about, name: Über mich, url: /de/about/, weight: 10 }

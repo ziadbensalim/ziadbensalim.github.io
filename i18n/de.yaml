@@ -5,7 +5,7 @@
 - id: hero_location
   translation: "Khouribga, Marokko"
 - id: hero_intro
-  translation: "Ich entwickle Webanwendungen von Anfang bis Ende, von der Oberfläche über die API bis zur Datenbank, und die Pipelines, die sie sicher ausliefern. Mein Hintergrund in Künstlicher Intelligenz und Data Engineering erlaubt mir, Machine Learning dort einzusetzen, wo es echten Mehrwert bringt. Auf dieser Website teile ich meine Projekte und praxisnahe Anleitungen aus meiner täglichen Arbeit als Entwickler."
+  translation: "Ich verwandle Ideen in zuverlässige Software. Ob die Herausforderung in der Oberfläche, der Infrastruktur oder den Daten liegt: Ich entwerfe die gesamte Lösung, mit einer klaren Architektur, sauberem Code und der technischen Disziplin, die sie sicher und wartbar hält, während sie wächst. Hier finden Sie die Projekte, die ich umgesetzt habe, und das Wissen, das ich aus der Praxis teile."
 - id: btn_projects
   translation: "Meine Projekte"
 - id: btn_blog

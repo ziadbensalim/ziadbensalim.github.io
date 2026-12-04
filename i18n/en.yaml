@@ -5,7 +5,7 @@
 - id: hero_location
   translation: "Khouribga, Morocco"
 - id: hero_intro
-  translation: "I build web applications end to end, from the interface to the API and the database, and the pipelines that ship them safely. My background in artificial intelligence and data engineering lets me add machine learning where it brings real value. On this site I share my projects and practical guides from my day-to-day engineering work."
+  translation: "I turn ideas into reliable software. Whether the challenge lives in the interface, the infrastructure or the data, I design the whole solution: a clear architecture, clean code, and the engineering discipline that keeps it secure and maintainable as it grows. Here you'll find the work I've built and the knowledge I share from the field."
 - id: btn_projects
   translation: "See my projects"
 - id: btn_blog

@@ -8,7 +8,7 @@ ShowBreadCrumbs: false
 hideMeta: true
 ---
 
-<p class="lead">I'm Ziad Bensalim, a fullstack software engineer based in Khouribga, Morocco. I build web applications end to end, and I care as much about how they are shipped and kept secure as about the features themselves.</p>
+<p class="lead">I'm Ziad Bensalim, a fullstack software engineer based in Khouribga, Morocco. I design and deliver complete software solutions, and I care as much about how they are shipped and kept secure as about the features themselves.</p>
 
 On the product side, I work across the whole stack: interfaces in React and Next.js, APIs in Node.js, Laravel or Flask, and data in SQL and NoSQL databases. On the delivery side, I set up the automation that keeps a codebase healthy: Git and pull-request workflows, CI pipelines with GitHub Actions, automated dependency scanning, and careful, verified upgrades.
 
