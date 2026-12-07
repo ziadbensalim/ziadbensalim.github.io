@@ -1,7 +1,7 @@
 ---
 title: "Auditing a Self-Service Form by Entering One Real Record"
 date: 2026-12-07
-description: "How I evaluate a multi-step data-entry form before external users rely on it: enter one real record from an official source, document every friction point in a fixed format, rank by severity, and fix root causes in small, scoped pull requests."
+description: "How I evaluate a multi-step data-entry form before external users rely on it: enter one real record from an official source, document every friction point in a fixed format, rank by severity, fix root causes in small commits, and verify each fix the same way."
 tags: ["ux", "forms", "testing", "prisma", "next.js"]
 ---
 
@@ -90,9 +90,11 @@ The document-type dropdown had **86 options**, unsorted, with near-duplicates. T
 
 **Publish** was available from the first step, and the last step had no summary of what had been entered.
 
-## Fixing: root causes, small scope
+## Fixing: root causes, in two passes
 
-With the findings ranked, I fixed the ones that block or mislead the target user, each in a small pull request with its own tests. Every fix had to pass one check first: **does it serve the stated goal?** Polishing screens that only internal administrators see did not, so it stayed out.
+I fixed the findings in two passes, each as small commits with their own tests. Every fix had to pass one check first: **does it serve the stated goal?**
+
+### First pass: what blocks or misleads
 
 **The crash** became an upsert on the setting's unique key: update the row if it exists, create it otherwise. The client can now send the same settings any number of times.
 
@@ -119,21 +121,41 @@ const used = new Set(intakes.map((i) => i.term));
 const term = used.has("WINTER") && !used.has("SUMMER") ? "SUMMER" : "WINTER";
 ```
 
-**The wording** now matches the screen: while creating, the footer says that Next creates the programme as a draft; while editing, it describes the buttons that are really there. **The empty certificates box** now says exactly where certificates are added.
+**The wording** now matches the screen: while creating, the footer says that Next creates the programme as a draft; while editing, it describes the buttons that are really there.
 
-Every fix was verified the same way as the audit itself: through the real interface, with a throwaway record that was deleted afterwards. The development database was shared with the team, so I only created what the task needed and touched nothing else.
+### Second pass: everything else
+
+The remaining findings needed bigger changes, so I gave each one its own commit:
+
+- **Programme-specific locations.** A programme can now say where its classes take place, separately from its university. Location rows can be shared, so the save never edits a row that something else uses; it creates a new one instead. Lists and search cards show the teaching city, falling back to the university's.
+- **A final "Review & publish" step.** A checklist of what is required or recommended, each with a *Fix* link, and a summary of every step with *Edit* buttons. **Publish** only appears there.
+- **A searchable document picker.** Type to filter, common documents first, duplicates hidden, quick-add buttons for the usual documents.
+- **Intakes as cards** with full labels and a warning when two intakes share a semester.
+- **Fixed lists instead of free text** for languages and countries, so "German" and "Deutsch" can no longer be stored as two languages.
+- **Certificates inside the form.** Institutions can now add the certificates they accept directly in the programme step. That needed a new access check on the server: an institution may only change data of a university it is an owner or editor of.
+- **Unsaved changes** are shown, with a warning before leaving the page.
+
+### The verification found a bug in my own fix
+
+I checked every change in the real interface, with the same development record as in the audit. That paid off. To make lists show the teaching city, I changed the field that lists read the location from. But the programme editor read the **university's** address from the same field, and a full save writes that address back to the university. Saving the programme would have quietly moved the whole university to the partner campus city.
+
+Nothing was overwritten, because I checked the stored data after the first save. The fix: the editor now reads the university address from the university, not from a field meant for display.
+
+**Lesson:** a field that was made for showing data must not be the source for writing data. When you change what a display field means, search for every place that writes it back.
+
+The same check also found three smaller problems: a request for a programme that did not exist yet, an "Unsaved changes" message triggered by a search box, and a wrong breadcrumb. Each became its own fix.
 
 ## Results
 
 | | Count |
 | --- | --- |
 | Findings from one real record | **16** (1 blocker, 9 major, 6 minor) |
-| Fixed completely | 2, including the blocker |
-| Fixed partly | 3 |
-| Pull requests | 3, across front end and back end, each with tests |
-| Documented backlog | the remaining findings, ranked by severity |
+| Fixed | **all 16**, plus one unrelated back-end bug found along the way |
+| Problems found while verifying the fixes | 4, all fixed before review |
+| Pull requests | 5, across front end and back end, one commit per fix |
+| Tests | new unit tests for each back-end change and for the new list mapping |
 
-The rest, such as a searchable document picker, a final review step and programme-specific locations, needs product decisions or data-model changes. Each is written down with a concrete suggestion, ready to plan.
+Every fix was verified the same way as the audit itself: through the real interface, with a development record. The development database was shared with the team, so I only created what the task needed and removed anything I had added just for testing, such as a test certificate.
 
 ## Checklist
 
@@ -142,4 +164,5 @@ The rest, such as a searchable document picker, a final review step and programm
 - Use a **fixed format**: where, what happened, why it matters, suggestion, severity.
 - Look for the patterns: **state drift**, **unknown stored as a value**, **bad defaults**, **contradicting wording**, **late dependencies**, **choice overload**, **no review step**.
 - Make side-effect writes **idempotent**; store **`null`**, not `0`, for "unknown".
-- Fix what blocks or misleads the target user first, **one concern per pull request**, and check every fix against the goal.
+- Fix what blocks or misleads the target user first, **one concern per commit**, and check every fix against the goal.
+- **Verify fixes like the audit**, through the real interface, and check the stored data after saving: a display field must never be the source for a write.
