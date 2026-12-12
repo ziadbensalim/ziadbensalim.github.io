@@ -14,7 +14,7 @@ On the product side, I work across the whole stack: interfaces in React and Next
 
 My academic background is in **Computer Engineering and Artificial Intelligence**. It gives me a second toolbox that many web engineers don't have: machine learning, deep learning, NLP and big data. I've trained a conditional GAN that animates lips from audio, built a sentiment classifier on more than 23,000 YouTube comments, and run Hadoop and Spark jobs on a containerised cluster. You can find these on my [projects page](/projects/).
 
-On my [blog](/posts/) I write practical guides about the engineering work I do every day: getting productive in large codebases, Git workflows, CI/CD and dependency security. I write them the way I like to read documentation: clear steps, real commands, and the reasons behind them.
+On my [blog](/posts/) I share what I learn on the job as practical tips for other developers: how to design forms people actually finish, how to keep screens honest about data, how to build sign-up that works across websites, how to find your way in a big codebase, and how to keep dependencies secure without breaking anything. No diaries and no dry documentation: just the rules that matter, why they matter, and a real example for each.
 
 How I work: understand the system before changing it, measure before and after every change, and leave the codebase a little better than I found it.
 
@@ -24,7 +24,7 @@ How I work: understand the system before changing it, measure before and after e
   <li>
     <span class="tl-when">Since November 2026</span>
     <span class="tl-what">Software Engineering Intern</span>
-    <span class="tl-where">Fullstack web development in a product team (Next.js, Node.js). Added automated dependency scanning with Trivy to the CI pipelines of five repositories, and resolved all 17 critical vulnerabilities in three applications through controlled dependency upgrades, with no regressions.</span>
+    <span class="tl-where">Fullstack web development in a product team (Next.js, Node.js). Turned long admin forms into step-by-step editors that save on every step, audited a self-service publishing form and fixed all 16 issues, made search filters and listings honest about missing data, and rebuilt sign-up and email verification for two websites that share one account system. Added automated dependency scanning with Trivy to the CI pipelines of five repositories, and resolved all 17 critical vulnerabilities in three applications through controlled dependency upgrades, with no regressions.</span>
   </li>
 </ul>
 

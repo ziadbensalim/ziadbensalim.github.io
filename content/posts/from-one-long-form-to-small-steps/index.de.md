@@ -1,150 +1,137 @@
 ---
-title: "Vom langen Formular zu kleinen Schritten: Speichern bei jedem „Weiter“"
+title: "Lange Formulare, die Leute wirklich ausfüllen: 12 Regeln für Schritt-für-Schritt-Editoren"
 date: 2026-12-09
-description: "Ein langes Bearbeitungsformular wird zu einem Schritt-für-Schritt-Editor, der jeden kleinen Teil bei „Weiter“ speichert: ein vorhandenes Muster wiederverwenden, nur Geändertes senden, festlegen, wann ein neuer Datensatz entsteht, und ein Test, der einen versteckten Schreibzugriff auf gemeinsame Daten aufdeckte."
-tags: ["UX", "Formulare", "react", "next.js", "Testen"]
+lastmod: 2026-12-12
+description: "Expertentipps, wie aus einem langen, anstrengenden Formular kleine Schritte werden, denen man vertraut: jeder Ausgang speichert, nur Änderungen werden gesendet, ein Häkchen ist ein Versprechen, niemand wartet auf den Server, und Fehler lassen sich leicht beheben."
+tags: ["UX", "Formulare", "react", "next.js", "Web-Architektur"]
 ---
 
-## Ausgangslage
+Lange Formulare sind die Stelle, an der gute Produkte ihre Nutzer verlieren. Eine Seite voller Felder, ein einziger **Speichern**-Knopf oben, und ein vergessener Klick bedeutet: eine Stunde Arbeit ist weg.
 
-Nach der [Prüfung des Formulars](/de/posts/auditing-a-self-service-form/), mit dem Institutionen ihre Studienangebote veröffentlichen, und den [Korrekturen danach](/de/posts/after-the-audit-search-catalogue-fixes/) funktionierte das Formular korrekt. Die Arbeit damit war aber anstrengend. Es hatte vier Reiter, jeder eine lange Seite voller Felder, und oben einen einzigen Knopf **Änderungen speichern**. Wer ihn vergaß, verlor seine Arbeit.
+Vor Kurzem habe ich so ein Formular in einen Schritt-für-Schritt-Editor verwandelt. Darin veröffentlichen Hochschulen ihre Studienangebote: vier Reiter, jeder eine lange Seite voller Felder. Daraus wurden vierzehn kurze Teile, und jedes **Weiter** speichert. Unterwegs habe ich die Regeln gesammelt, auf die es wirklich ankommt. Hier sind sie, damit du dir die Fehler sparst, die ich auf die harte Tour finden musste.
 
-Die Anforderung des Reviewers war kurz:
+## 1. Kleine Schritte schlagen eine lange Seite
 
-- Anlegen und Bearbeiten sollen sich natürlicher anfühlen, mit **mehr Schritten und ohne lange Formulare**
-- **jeder Klick auf „Weiter“ soll die Datenbank aktualisieren**
-- es soll aussehen und funktionieren wie der **Profil-Editor**, der das bereits gut machte
+Menschen denken immer an eine Sache gleichzeitig: *Wo findet der Unterricht statt?* *Was kostet es?* *Welche Unterlagen brauche ich?* Eine lange Seite mischt das alles, versteckt, wie weit man schon ist, und macht es leicht, das Speichern zu vergessen.
 
-## 1. Erst das Muster wiederverwenden, dann neu bauen
+**Probier das:** Gruppiere die Felder nach der Frage, die der Nutzer gerade beantwortet, mit wenigen Feldern pro Teil. Gib ihm eine Übersicht mit Fortschritt, eine Seitenliste mit den Teilen des aktuellen Abschnitts und unten **Zurück** und **Weiter**. Auf dem Handy wird die Seitenliste zu einem Menü.
 
-Der Profil-Editor hatte schon alles, was gefragt war:
+## 2. Erst die gute Ansicht wiederverwendbar machen, dann neu bauen
 
-- eine Übersicht der Abschnitte mit Fortschritt und Häkchen
-- jeweils ein Abschnitt, mit einer Seitenliste seiner Teile
-- unten die Knöpfe „Zurück“ und „Weiter“
-- auf dem Handy ein Menü statt der Seitenliste
+Wenn deine App schon eine Ansicht hat, die genau so funktioniert, wie du es willst, bau sie nicht von vorne. Bei mir hatte der Profil-Editor schon Schritte, Häkchen und eine Seitenliste.
 
-Dieser Code steckte in der Profilseite. Mein erster Pull Request änderte deshalb **überhaupt kein Verhalten**. Er verschob diese Teile nur in gemeinsame Komponenten, und die Profilseite nutzte sie von da an. Ich prüfte, dass das Profil genau so aussah und funktionierte wie vorher, und erst dann begann ich mit dem Editor für Studienangebote.
+Meine erste Änderung tat deshalb **nichts Sichtbares**: Sie verschob nur die Bausteine des Profil-Editors in gemeinsame Komponenten, und ich prüfte, dass das Profil genau so aussah und funktionierte wie vorher. Erst dann baute ich den neuen Editor darauf auf. Später kostete ein dritter Editor kaum noch Arbeit, weil die Bausteine schon da waren.
 
-**Lehre:** Lautet die Anforderung „mach es wie diese Seite“, dann mache zuerst die Teile dieser Seite wiederverwendbar, in einer eigenen Änderung, die nichts Sichtbares ändert. Die zweite Änderung muss sie dann nur noch nutzen, und beide Seiten bleiben von selbst gleich.
+**Probier das:** Wenn jemand sagt „mach es wie diese Seite“, mach zuerst die Teile dieser Seite wiederverwendbar, in einer eigenen Änderung. Dann bleiben beide Ansichten von selbst gleich, statt per Kopieren und Einfügen.
 
-## 2. Lange Abschnitte in kleine Teile zerlegen
+## 3. Nie eine Eingabe verlieren: Jeder Ausgang muss speichern
 
-Jeder der vier Abschnitte wurde zu ein paar kurzen Ansichten:
+„Speichern, wenn der Nutzer auf Weiter klickt“ klingt nach einem Knopf. Ist es aber nicht. Man verlässt eine Ansicht auf viele Arten: Weiter, Zurück, die Seitenliste, das Handy-Menü, der Zurück-Pfeil im Kopfbereich, Neuladen, Tab schließen.
 
-| Abschnitt | Teile |
-| --- | --- |
-| Grunddaten | Basisdaten · Unterrichtsort · Sprachen · Dauer & Gebühren · Kursdetails · Premium-Eintrag |
-| Zulassung | Auf einen Blick · Voraussetzungen · Fristen & Starttermine · Bewerbungsunterlagen |
-| Öffentliche Seite | Website & Bilder · Broschüre · Kontakte · Seiteninhalt |
-| Prüfen & veröffentlichen | eine Checkliste und eine Zusammenfassung, mit einem Link zum genauen Teil für jede Lücke |
+Jeder dieser Wege muss entweder **speichern** oder **anhalten und sagen, warum** (zum Beispiel: „Das Studienangebot braucht einen Namen“). Den Zurück-Pfeil hatte ich zuerst vergessen, erst meine eigene Schlussprüfung hat ihn gefunden.
 
-Beim Bearbeiten eines vorhandenen Angebots öffnet sich zuerst die Übersicht. Ein neues Angebot beginnt direkt bei den Basisdaten.
+**Probier das:** Bevor du das Speichern schreibst, liste jeden Weg aus der Ansicht auf. Und warne vor dem Neuladen oder Schließen, solange es ungespeicherte Änderungen gibt.
 
-Zwei Details waren wichtiger als gedacht:
+## 4. Nur senden, was sich geändert hat
 
-- **Ausgeblendete Teile bleiben eingebunden.** Manche Teile enthalten eigene Editoren mit ungespeichertem Zustand, etwa die Liste der Starttermine. Sie werden ausgeblendet, nicht entfernt, sodass beim Wechseln nichts verloren geht.
-- **Die Position steht in der Adresse** (`?step=admissions&subsection=deadlines`). Neu laden oder ein geteilter Link öffnet denselben Teil. Ich nutzte `history.replaceState` statt neuer Verlaufseinträge. So verlässt der Zurück-Knopf des Browsers weiterhin den Editor, statt durch jeden Teil zu springen.
+Bei jedem Klick den ganzen Datensatz zu speichern ist langsam und riskant: Du könntest ein Feld überschreiben, das ein Kollege vor einer Minute geändert hat. Stattdessen sendet jeder Teil **nur seine eigenen Felder**, und nur, wenn sie sich geändert haben.
 
-## 3. Bei „Weiter“ speichern, aber nur das Geänderte
-
-„Bei jedem Weiter speichern“ klingt einfach. Das ganze Angebot bei jedem Klick zu speichern, würde aber jedes Mal alles senden. Außerdem könnte es ein Feld überschreiben, das jemand anderes inzwischen geändert hat. Stattdessen speichert jeder Teil **nur seine eigenen Felder**, und nur, wenn sie sich geändert haben.
-
-Der Server behielt bereits jedes Feld, das in der Anfrage fehlt. Ein Teil kann also eine kleine Nutzlast senden:
+Der Trick ist ein Schnappschuss: Wenn ein Teil geöffnet wird, merkst du dir seine Werte. Bei Weiter vergleichst du.
 
 ```ts
-function partPayload(part: string) {
-  switch (part) {
-    case "languages":
-      return { general: { languages, required_german_level, required_english_level } };
-    case "contacts":
-      return { general: { contacts } };
-    // … ein Fall pro Teil
-  }
-}
+if (JSON.stringify(currentValues) === snapshot) return goNext(); // nichts geändert, nichts gesendet
 ```
 
-Um zu erkennen, ob sich ein Teil geändert hat, merkt sich der Editor dessen Nutzlast als JSON, wenn der Teil zum ersten Mal geöffnet wird. Bei „Weiter“ vergleicht er sie:
+Das Ergebnis: Wer alle vierzehn Teile durchgeht, ohne etwas zu ändern, löst **null** Anfragen aus. Und eine Eingabe, die man tippt und wieder rückgängig macht, zählt als keine Änderung, genau wie Nutzer es erwarten.
 
-```ts
-const snapshot = JSON.stringify(partPayload(activePart));
-if (snapshot === savedSnapshots[activePart] && !hasRelatedChanges(activePart)) {
-  return true; // nichts geändert: keine Anfrage, einfach weiter
-}
-```
+## 5. Versteckt ist nicht weg
 
-Verknüpfte Datensätze wie Starttermine, Bewerbungszeiträume und Unterlagen hatten bereits ihre eigene Vergleichslogik. Ich teilte sie nach Teilen auf, sodass „Fristen“ nur Starttermine schreibt und „Unterlagen“ nur Unterlagen.
+Wenn der Nutzer zu einem anderen Teil wechselt, **versteck** den alten, statt ihn zu entfernen. Manche Teile enthalten eigene kleine Editoren, etwa eine halb ausgefüllte Liste von Terminen, und beim Entfernen ginge das verloren.
 
-Dann sorgte ich dafür, dass **jeder Weg aus einem Teil** über dasselbe Speichern läuft:
+Halte außerdem die Position des Nutzers in der Adresse fest, etwa `?step=admissions&part=deadlines`. Neuladen oder ein geteilter Link öffnen dann denselben Teil. Aktualisiere sie mit `history.replaceState` statt mit neuen Verlaufseinträgen, damit der Zurück-Knopf des Browsers den Editor verlässt, statt durch vierzehn Teile zu springen.
 
-- „Weiter“ und „Zurück“
-- die Seitenliste und das Handy-Menü
-- der Zurück-Pfeil in der Kopfzeile
+## 6. Leg fest, wann der Datensatz entsteht, und sag es laut
 
-Ist der Teil ungültig, etwa mit leerem Namen, wird der Wechsel blockiert und der Fehler angezeigt. Solange ungespeicherte Änderungen bestehen, fragt der Browser vor dem Neuladen oder Schließen des Tabs nach. Eine Änderung, die getippt und wieder rückgängig gemacht wird, zählt nicht als Änderung.
+Du kannst Teil fünf von etwas nicht speichern, das noch gar nicht existiert. Frag dich also: *Was braucht der Server mindestens, um es anzulegen?* Hier waren das ein Name, eine Hochschule und eine Unterrichtssprache.
 
-**Lehre:** „Bei Weiter speichern“ heißt eigentlich: „Nie eine Änderung verlieren und nie mehr senden als die Änderung.“ Suche jeden Weg, auf dem man eine Ansicht verlassen kann, nicht nur den Knopf, nach dem gefragt wurde.
+Bis diese ausgefüllt sind, prüft Weiter nur den Teil. Weiter in dem Teil, der sie vervollständigt, legt das Studienangebot als **Entwurf** an, und ein kurzer Hinweis über dem Formular sagt genau das. Keine Überraschungen.
 
-## 4. Wann soll ein neuer Datensatz entstehen?
+Dieselbe Frage bestimmte den zweiten Editor, für Hochschulen. Logo, Fotos und Adresse werden alle zur ID der Hochschule gespeichert. Deshalb fragt „Hochschule hinzufügen“ zuerst nur nach den Namen und der Website und öffnet danach den vollen Editor.
 
-Ein neues Angebot kann nicht Teil für Teil gespeichert werden, bevor es existiert. Zum Anlegen braucht der Server einen Namen, eine Hochschule und eine Unterrichtssprache. Daher gilt:
+**Bonusregel:** Wenn Nutzer mitten im Ablauf etwas anlegen müssen (etwa weil die Hochschule in der Liste fehlt), gib ihnen einen Hin- und Rückweg. Speichere ihren Entwurf, lass sie das Fehlende anlegen und bring sie danach zurück, mit allem wiederhergestellt und dem neuen Eintrag schon ausgewählt.
 
-- Innerhalb der Grunddaten, bis einschließlich **Sprachen**, prüft „Weiter“ nur den offenen Teil. Zwischen diesen Teilen kann man frei wechseln.
-- **Nach den Sprachen** legt „Weiter“ das Angebot als **Entwurf** an. Die Adresse wechselt von `/programs/new` zur eigenen Bearbeitungsseite des Angebots.
-- Von da an speichert jedes „Weiter“ den offenen Teil.
+## 7. Ein Häkchen ist ein Versprechen
 
-Der Hinweis über dem Formular sagt genau das, damit man weiß, wann der Entwurf entsteht.
+Diese Regel ist mir am wichtigsten. Ein grünes Häkchen sagt dem Nutzer: *Dieser Teil ist gespeichert und fertig.* Erscheint es schon beim Tippen oder bleibt es nach einem fehlgeschlagenen Speichern stehen, dann lügt es. Und sobald ein Häkchen lügt, glaubt man keinem mehr.
 
-## 5. Der Test, der Daten änderte, die er nicht ändern sollte
+Diese Regeln habe ich aufgeschrieben und auf alle drei Editoren angewendet:
 
-Um den ganzen Ablauf zu testen, legte ich ein klar benanntes Testangebot an. Ich füllte jeden Teil mit je einem „Weiter“, prüfte nach dem Neuladen alles und löschte es danach.
+- **Häkchen kommen nur aus gespeicherten Daten**, nie vom Tippen.
+- **Optionale Teile** bekommen ein Häkchen, sobald dort Weiter gedrückt wurde und nichts Gespeichertes unvollständig ist.
+- **Ein Abschnitt** bekommt erst ein Häkchen, wenn alle seine Teile eins haben.
+- **Ein fehlgeschlagenes Speichern nimmt das Häkchen weg**, bis ein Speichern klappt.
+- **Meldungen folgen den Daten.** „Ungespeicherte Änderungen“ verschwindet, wenn die Änderung rückgängig gemacht wird, ein Fehler verschwindet, wenn seine Ursache behoben ist, und keine alte Meldung folgt dem Nutzer in den nächsten Teil.
 
-Beim Beobachten der Anfragen sah ich, dass der Teil „Website & Bilder“ `images: []` sendete. Ich sah im Servercode nach, wohin das geht. Das Feld **Bilder** im Formular wird nicht beim Angebot gespeichert. Der Server schreibt es in die **Hochschule** des Angebots, deren Fotos alle ihre Angebote teilen. Das Formular eines neuen Angebots beginnt mit einer leeren Liste. **Ein neues Angebot leerte also die Kartenfotos seiner Hochschule.** Bei der Hochschule, mit der ich testete, war das gerade passiert.
+Wenn der Server zusätzlich ein „vollständig“-Kennzeichen speichert, berechne es aus **denselben** Regeln. Dann können Bildschirm und Server nie unterschiedlicher Meinung sein.
 
-Ich prüfte das mit einer reinen Leseabfrage in der Datenbank. Dabei zeigte sich auch, dass das alte Formular dasselbe Problem hatte: Es sendete die Bilder bei jedem Anlegen. Ich tat drei Dinge:
+**Probier das:** Teste deine Versprechen genau in den Momenten, in denen sie brechen: nach dem Rückgängigmachen, nach einem Fehler, nach dem Neuladen.
 
-1. **Die Fotos wiederhergestellt.** Die ursprünglichen Bildadressen standen noch in meinen früheren Arbeitsnotizen, und die Bilddateien lagen noch auf dem Server. Die Wiederherstellung prüfte ich in der Datenbank.
-2. **Das Formular korrigiert.** Es sendet `images` jetzt nur, wenn die Bilder im Feld geändert wurden. Ein neues Angebot kann die Fotos seiner Hochschule nicht mehr leeren.
-3. **Die Serverseite gemeldet**, an den Verantwortlichen, im Pull Request. Das Speichern eines Angebots sollte gemeinsame Hochschuldaten gar nicht ändern können. Diese Korrektur gehört ins Backend, als eigene Änderung.
+## 8. Lass niemanden auf den Server warten
 
-**Lehre:** Wo ein Feld im Formular steht, sagt nichts darüber, wo es gespeichert wird. Schreibt ein End-to-End-Test in gemeinsame Daten, lies auch die **verknüpften** Datensätze zurück, nicht nur den bearbeiteten.
+Eine langsame Verbindung darf das Formular nicht einfrieren. Der Trick: erst prüfen, später speichern.
 
-## 6. Eine letzte Prüfung, wie sie der Reviewer machen würde
+1. **Prüf den Teil sofort im Browser**: Pflichtfelder, Datumsformate, ein Dokument ohne Typ.
+2. **Wenn alles passt, öffne sofort den nächsten Teil** und speichere im Hintergrund. Oben steht „Wird gespeichert…“, dann „Gespeichert.“
 
-Vor der Übergabe ging ich die Anforderung Punkt für Punkt durch, als wäre ich der Reviewer, mit einem Anfragen-Logger im Browser:
+Das nennt man *optimistisches* Speichern: Du sagst dem Nutzer „fertig“, bevor der Server antwortet. Das ist ein positives Versprechen, und drei Regeln halten es ehrlich:
 
-- alle **14 Teile** mit „Weiter“ durchlaufen und mit „Zurück“ zurück: **0 Anfragen**, wenn nichts geändert war
-- ein leerer Name blockiert „Weiter“, die Seitenliste und den Zurück-Pfeil, und nichts wird gesendet
-- `/programs/new` beginnt immer bei den Basisdaten und legt nichts an, bevor die nötigen Angaben da sind
-- Neuladen, geteilte Links, das Handy-Menü und beide Fußzeilen-Knöpfe auf einem schmalen Bildschirm
-- der Profil-Editor funktioniert mit den gemeinsamen Komponenten wie zuvor
-- Typprüfung, Lint, Unit-Tests und ein **Produktions-Build**
+- **Halte die Reihenfolge ein.** Speichervorgänge kommen in eine Warteschlange, damit ein späterer Teil nie vor einem früheren beim Server ankommt.
+- **Mach Fehler laut und leicht behebbar.** Nimm das Häkchen weg, nenne den Teil („Kontakte konnten nicht gespeichert werden“) und biete einen Klick zurück an. Behalte die Eingaben im Formular, damit ein erneutes Weiter sie wieder sendet.
+- **Warte nur, wo es wirklich zählt**: vor dem Veröffentlichen, vor dem Verlassen des Editors, vor dem Schließen des Tabs und beim Anlegen eines neuen Datensatzes (die nächsten Teile brauchen seine ID).
 
-Dabei fand ich zwei weitere Punkte und korrigierte beide:
+Ein Detail hat mich erwischt: Wenn ein Speichern fehlschlug, habe ich alles zurückgerollt, auch die Tatsache, dass der Nutzer Weiter gedrückt hatte. Der zweite Versuch speicherte dann zwar, aber das Häkchen kam nie zurück. Roll die **Daten** zurück, behalte die **Bestätigung**.
 
-- **Der Zurück-Pfeil** verließ den Editor, ohne zu speichern.
-- **Die „Bearbeiten“-Knöpfe der Prüfung** öffneten einen Abschnitt bei seinem letzten Teil statt beim ersten.
+## 9. Wo ein Feld auf dem Bildschirm steht, sagt nichts darüber, wo es gespeichert wird
 
-**Lehre:** Teste gegen die ursprüngliche Anforderung, nicht gegen deine eigene Liste der Änderungen. Der Reviewer probiert die Wege aus, an die du nicht gedacht hast.
+Das Feld **Bilder** stand ganz normal im Formular des Studienangebots. Der Server speicherte die Bilder aber bei der **Hochschule** des Angebots, deren Fotos sich alle ihre Studienangebote teilen. Ein neues Studienangebot schickte eine leere Bilderliste, und so **löschte das Anlegen eines Studienangebots die Fotos seiner Hochschule**.
 
-## Ergebnisse
+Gefunden habe ich das nur, weil ich den ganzen Ablauf getestet und danach auch die zugehörigen Daten angeschaut habe, nicht nur das bearbeitete Angebot. Die Fotos wurden wiederhergestellt, das Formular sendet Bilder jetzt nur noch, wenn jemand sie wirklich geändert hat, und die Serverseite wurde dem Verantwortlichen gemeldet.
 
-| | |
-| --- | --- |
-| Lange Reiter ersetzt | 4 → 14 kurze Teile mit Übersicht, Seitenliste und Handy-Menü |
-| Speichern | jeder Teil bei „Weiter“, nur geänderte Felder, über jeden Ausgang |
-| Anfragen ohne Änderung | 0 |
-| Gemeinsamer Code | Profil- und Angebots-Editor nutzen dieselben Schritt-Komponenten |
-| Durch Testen gefundener versteckter Fehler | Speichern eines Angebots konnte die gemeinsamen Fotos der Hochschule löschen: wiederhergestellt, im Formular korrigiert, Backend gemeldet |
-| Prüfung | End-to-End-Test mit einem Entwurf, der danach gelöscht wurde, ein vollständiger Durchlauf mit Anfragen-Logger und ein Produktions-Build |
+**Probier das:** Lies nach jedem Test, der Daten schreibt, auch die **zugehörigen** Datensätze zurück.
 
-## Checkliste
+## 10. Erst messen, dann beschuldigen
 
-- „Mach es wie diese Seite“: **zuerst die Teile dieser Seite herauslösen**, in einer Änderung ohne sichtbaren Unterschied.
-- Lange Formulare in **kleine Teile** zerlegen und ausgeblendete Teile **eingebunden lassen**, damit ihr ungespeicherter Zustand erhalten bleibt.
-- **Nur den offenen Teil** speichern, und nur, wenn seine Nutzlast **von einem Snapshot abweicht**.
-- **Jeder Ausgang** speichert oder blockiert: Weiter, Zurück, Seitenliste, Menü und Zurück-Pfeil. Vor dem Neuladen warnen.
-- Einen neuen Datensatz **zum frühestmöglichen Zeitpunkt** anlegen und sagen, wann das ist.
-- Die **Position in der Adresse** mit `replaceState` festhalten.
-- Nach einem End-to-End-Test auf gemeinsamen Daten **auch verknüpfte Datensätze zurücklesen**.
-- Eine letzte Prüfung **gegen die ursprüngliche Anforderung** machen, wie es der Reviewer tun würde.
+Beim Testen meldete Weiter manchmal „Nicht gespeichert: unerwarteter Fehler“, aber das Dashboard der Datenbank war komplett grün. Bevor ich Code anfasste, habe ich jede Station gemessen:
+
+- eine einfache Netzwerkverbindung zum Datenbank-Host: etwa 0,1 Sekunden
+- eine echte Datenbankverbindung über den Pooler: 1 bis 15 Sekunden
+- die Geduld des Datenbank-Clients: 5 Sekunden
+
+Code und Datenbank waren also in Ordnung. Der Netzwerkweg war langsam, und Anfragen, die abbrachen, kamen nie an. Deshalb hatte das Dashboard nichts zu melden. Das Backend wartet jetzt länger auf die Verbindung, hält sie am Leben und versucht es beim Start erneut.
+
+**Probier das:** Ein grünes Dashboard beweist nur, dass die Anfragen in Ordnung waren, die *angekommen* sind. Miss zuerst den Weg.
+
+## 11. Fehler testen, ohne echte Daten zu beschädigen
+
+Wie testest du „der Server ist langsam“ oder „das Speichern schlägt fehl“ auf einer gemeinsamen Datenbank? Gar nicht an der Datenbank. Du täuschst das Netzwerk an seinem Rand vor: In einem eigenen Browser-Tab umhüllst du `fetch`, sodass Schreibanfragen nach einer gewählten Verzögerung mit Erfolg oder Fehler antworten.
+
+So kannst du langsames Speichern, fehlgeschlagenes Speichern und schnelle Doppelklicks testen, wann immer du willst, ohne jedes Risiko. Danach bestätigt eine reine Leseabfrage, dass sich kein echter Datensatz geändert hat.
+
+## 12. Mach die letzte Runde wie der Reviewer
+
+Teste gegen die **ursprüngliche Anforderung**, nicht gegen deine eigene Liste der Änderungen. Geh jeden Teil durch, drück jeden Knopf, probier einen schmalen Bildschirm, lade neu, öffne einen geteilten Link. Der Reviewer probiert die Wege, an die du nicht gedacht hast, also probier sie vorher. Meine letzte Runde fand noch zwei Fehler, darunter den Zurück-Pfeil aus Regel 3.
+
+## Die Kurzfassung
+
+- Kleine Teile, eine Übersicht, sichtbarer Fortschritt.
+- Die gute Ansicht wiederverwendbar machen, bevor du eine neue baust.
+- Jeder Ausgang speichert oder hält mit einer Begründung an.
+- Nur Änderungen senden. Nichts geändert, nichts gesendet.
+- Teile verstecken statt entfernen, und die Position in der URL halten.
+- Wissen, wann der Datensatz entsteht, und es dem Nutzer sagen.
+- **Ein Häkchen ist ein Versprechen**: nur aus gespeicherten Daten, weg, wenn das Speichern scheitert.
+- Erst prüfen, dann weitergehen, im Hintergrund speichern, in der richtigen Reihenfolge.
+- Nach einem Test auch die zugehörigen Daten zurücklesen.
+- Den Weg messen, bevor du den Code beschuldigst.
+- Das Netzwerk vortäuschen, um Fehler zu testen.
+- Mit einer Runde als Reviewer abschließen.

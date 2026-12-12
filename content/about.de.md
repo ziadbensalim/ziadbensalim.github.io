@@ -14,7 +14,7 @@ Auf der Produktseite arbeite ich im gesamten Stack: Oberflächen mit React und N
 
 Mein akademischer Hintergrund liegt in **Computer Engineering und Künstlicher Intelligenz**. Er gibt mir einen zweiten Werkzeugkasten, den viele Webentwickler nicht haben: Machine Learning, Deep Learning, NLP und Big Data. Ich habe ein Conditional GAN trainiert, das Lippenbewegungen aus Audio erzeugt, einen Stimmungsklassifikator für mehr als 23.000 YouTube-Kommentare gebaut und Hadoop- und Spark-Jobs auf einem containerisierten Cluster ausgeführt. Diese Arbeiten finden Sie auf meiner [Projektseite](/de/projects/).
 
-In meinem [Blog](/de/posts/) schreibe ich praxisnahe Anleitungen über meine tägliche Arbeit als Entwickler: sich schnell in große Codebasen einarbeiten, Git-Workflows, CI/CD und Abhängigkeitssicherheit. Ich schreibe sie so, wie ich selbst gern Dokumentation lese: klare Schritte, echte Befehle und die Gründe dahinter.
+In meinem [Blog](/de/posts/) teile ich, was ich bei der Arbeit lerne, als praktische Tipps für andere Entwickler: wie man Formulare baut, die Leute wirklich ausfüllen, wie Bildschirme bei Daten ehrlich bleiben, wie Registrierung über mehrere Websites hinweg funktioniert, wie man sich in einer großen Codebasis zurechtfindet und wie man Abhängigkeiten absichert, ohne etwas kaputt zu machen. Keine Tagebücher und keine trockene Dokumentation, sondern die Regeln, auf die es ankommt, warum sie zählen, und zu jeder ein echtes Beispiel.
 
 Wie ich arbeite: erst das System verstehen, dann ändern, vor und nach jeder Änderung messen und die Codebasis etwas besser hinterlassen, als ich sie vorgefunden habe.
 
@@ -24,7 +24,7 @@ Wie ich arbeite: erst das System verstehen, dann ändern, vor und nach jeder Än
   <li>
     <span class="tl-when">Seit November 2026</span>
     <span class="tl-what">Software Engineering Intern</span>
-    <span class="tl-where">Fullstack-Webentwicklung in einem Produktteam (Next.js, Node.js). Automatisierte Abhängigkeits-Scans mit Trivy in die CI-Pipelines von fünf Repositories integriert und alle 17 kritischen Schwachstellen in drei Anwendungen durch kontrollierte Abhängigkeits-Updates behoben, ohne Regressionen.</span>
+    <span class="tl-where">Fullstack-Webentwicklung in einem Produktteam (Next.js, Node.js). Lange Admin-Formulare in Schritt-für-Schritt-Editoren verwandelt, die bei jedem Schritt speichern, ein Self-Service-Formular geprüft und alle 16 Befunde behoben, Suchfilter und Listen ehrlich bei fehlenden Daten gemacht und Registrierung und E-Mail-Bestätigung für zwei Websites mit einem gemeinsamen Kontosystem neu gebaut. Automatisierte Abhängigkeits-Scans mit Trivy in die CI-Pipelines von fünf Repositories integriert und alle 17 kritischen Schwachstellen in drei Anwendungen durch kontrollierte Abhängigkeits-Updates behoben, ohne Regressionen.</span>
   </li>
 </ul>
 

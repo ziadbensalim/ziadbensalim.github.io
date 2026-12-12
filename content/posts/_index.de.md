@@ -1,4 +1,4 @@
 ---
 title: "Blog"
-description: "Praxisnahe Anleitungen aus meiner Arbeit als Entwickler: große Codebasen, Git-Workflows, CI/CD, Abhängigkeitssicherheit und Produkt-UX."
+description: "Expertentipps für Entwickler, gelernt an echten Projekten: Formulare und UX, ehrliche Daten, Registrierung und Konten, Orientierung in großen Codebasen und sichere Updates."
 ---

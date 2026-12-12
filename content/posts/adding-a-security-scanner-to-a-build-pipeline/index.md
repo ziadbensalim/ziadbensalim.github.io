@@ -1,163 +1,108 @@
 ---
-title: "Adding Dependency Scanning to Your CI Pipeline with Trivy and GitHub Actions"
+title: "Security Scanning in Your Pipeline: 9 Things I Wish Every Developer Knew"
 date: 2026-12-01
-description: "Build pipelines, CI vs CD, the main types of security scanners, and a step-by-step rollout of Trivy as a GitHub Action across several repositories, including JSON reports and how to read the results."
+lastmod: 2026-12-12
+description: "Expert tips for adding dependency scanning to CI: understand the pipeline, know what the scanner can't see, pin your actions, keep the report, read past the green tick, prove it on one repository, and only block builds once the backlog is clean."
 tags: ["security", "ci-cd", "github actions", "trivy"]
 ---
 
-## The situation
+Here's a setup I see a lot: every push is deployed automatically, but nothing checks the code first. Shipping is automated, quality control isn't. So whatever gets pushed goes live, including libraries with known security holes.
 
-A setup I see often: the hosting platform deploys every push automatically, but nothing checks the code before it goes out. Deployment is automated, quality control is not.
+I added the first automatic check to five repositories: a scan of every push for known vulnerabilities, using **Trivy** as a **GitHub Action**. These are the things I'd tell anyone doing the same.
 
-On a recent rollout across five repositories, the goal was to add the first automatic check to that path: **scan every push for known vulnerabilities in third-party libraries with Trivy, running as a GitHub Action, and produce a report with severity levels.** This guide explains the concepts behind it and the exact rollout I used.
+## 1. Understand the pipeline before you add to it
 
-## What a build pipeline is
+A build pipeline is a factory line for code. Each station does one job, and the code only moves on if it passes:
 
-A build pipeline is the sequence of automatic steps code goes through between "I saved my changes" and "users can use it". Picture a factory line: each station does one job, and the product only moves on if it passes.
+**get the code → install → build → test → scan → deploy**
 
-1. **Get the code**: a fresh copy of the latest version.
-2. **Install** the dependencies.
-3. **Build**: turn the source into something that runs.
-4. **Test**: run the automated checks.
-5. **Scan**: look for security problems. This is where **Trivy** fits.
-6. **Deploy**: put it online.
+Why automate it? Because people skip steps when they're in a hurry. A pipeline runs the same checks every time, on every change.
 
-Automation matters because people forget steps and miss things, especially under time pressure. A pipeline runs the same checks every time, on every change.
+Two words you'll hear a lot:
 
-## CI vs CD
+- **CI** (Continuous Integration) asks: *is this code OK?* It builds, tests and scans every push.
+- **CD** (Continuous Delivery or Deployment) says: *then ship it.*
 
-**CI (Continuous Integration)**: every push is checked automatically (built, tested, scanned) so problems are caught while the change is still small and fresh.
+A project with CD but no CI ships whatever was pushed. That's exactly the gap a scanner starts to close.
 
-**CD (Continuous Delivery or Deployment)**: once the checks pass, the code is shipped automatically to a server where users can reach it.
+## 2. Know what your scanner can and can't see
 
-A simple way to keep them apart: CI answers *"is this code OK?"*, CD answers *"then ship it"*. A project with CD but no CI ships whatever is pushed, which is exactly the gap a scanner closes.
+First, two terms in plain words. A **dependency** is a library you install instead of writing that code yourself. A **known vulnerability** is a security flaw that someone already found and published, with an ID like `CVE-2026-12345`. A dependency scanner compares your library versions with those public lists.
 
-## Types of security scanners, and where Trivy fits
+There are several kinds of security scanners, and each one looks at something different:
 
-Two terms first. A **known vulnerability** is a security flaw that has already been found and published in a public database, with an ID such as `CVE-2026-12345`. A **dependency** is a library your project installs instead of writing that code itself. Scanners compare your dependency versions against those databases.
+| Scanner type | Looks at | Trivy? |
+| --- | --- | --- |
+| **SCA** (composition analysis) | the libraries you install | **yes, its main job** |
+| Secret scanning | passwords or keys committed by mistake | yes |
+| Configuration scanning | Dockerfiles and other config files | yes |
+| **SAST** (static analysis) | your own code | no |
+| **DAST** (dynamic analysis) | the running app, attacked from outside | no |
 
-| Scanner type | What it looks at | Example finding | Does Trivy do it? |
-| --- | --- | --- | --- |
-| SAST (static analysis) | Your own code, without running it | A login function open to SQL injection | No |
-| SCA (software composition analysis) | The libraries you install | A library version with a known vulnerability | **Yes, its main job** |
-| Secret scanning | Every file in the repository | A password or API key committed by mistake | Yes, on by default |
-| Misconfiguration (IaC) | Dockerfiles, Kubernetes and other config files | A container running as the admin user | Yes |
-| Container image scanning | A built Docker image | Outdated system packages inside the image | Yes |
-| DAST (dynamic analysis) | The running app, probed from outside | A page that leaks data when attacked | No |
+**Rule:** a clean Trivy report means *your libraries have no known problems*. It does **not** mean your app is safe. Your own code needs other tools.
 
-The key point: **Trivy is primarily an SCA tool.** A clean Trivy report means your libraries have no known problems. It does **not** mean your own code is safe; that needs a SAST tool.
+## 3. Most of your risk lives in code you never chose
 
-## GitHub Actions in five terms
+Every library you install brings its own libraries, which bring theirs. You never picked most of them, but they're all installed. The complete list, with exact versions, is in `package-lock.json`, and that's the file scanners read.
 
-GitHub Actions runs pipelines defined in files under `.github/workflows/`. No file in that folder, no pipeline.
+So don't be surprised when a critical finding is in a package you've never heard of. The fix is often to upgrade the library **you** chose, the one that brought it in. (More on that in [the next post](../fixing-every-critical-vulnerability/).)
 
-- **Workflow**: the whole recipe file.
-- **Event**: what starts it (the `on:` block). `push` runs on every push, `workflow_dispatch` adds a manual "Run workflow" button, `schedule` runs on a timer.
-- **Runner**: a fresh, temporary machine that executes the workflow (`runs-on:`). It is destroyed when the job ends, files included.
-- **Job**: a group of steps that run together on one runner.
-- **Step**: one instruction. `uses:` runs a ready-made action, `run:` runs your own command, and `with:` passes settings to an action.
+## 4. Pin every action to a commit, not a tag
 
-## The workflow
+A workflow uses ready-made actions, such as "check out the code" or "run Trivy". You can point at them by tag (`v0.36.0`) or by commit:
 
 ```yaml
-name: Trivy security scan
-
-on:
-  push:
-  workflow_dispatch:
-
-jobs:
-  trivy:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Get the code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Scan dependencies with Trivy
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          scan-type: fs
-          scan-ref: .
-          format: table
-
-      - name: Scan again and save the report as JSON
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          scan-type: fs
-          scan-ref: .
-          format: json
-          output: trivy-report.json
-
-      - name: Save the JSON report on the run page
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: trivy-report
-          path: trivy-report.json
+- uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
 ```
 
-What matters in it:
+A tag can be moved to point at different code later. A commit ID can't. For a **security** tool running inside your pipeline, that difference matters. Keep the version as a comment so people can still read it.
 
-- **"Get the code" comes first.** The runner starts empty; without the checkout there is nothing to scan.
-- `scan-type: fs` scans the files on disk, and `scan-ref: .` starts from the repository root.
-- **Every action is pinned to a full commit SHA**, with the version as a comment. A tag like `v0.36.0` can be moved to point at different code; a commit SHA cannot. For a security tool in your pipeline, that difference matters.
-- The **second scan writes JSON**. The table is for humans reading the log; JSON is for tools and dashboards.
-- Because the runner is destroyed after the job, the last step **uploads the JSON as an artifact**, a downloadable file kept on the run page (90 days by default).
+## 5. Keep the report, because the machine forgets everything
 
-## The rollout, step by step
+GitHub runs your workflow on a fresh, temporary machine, and destroys it when the job ends, files and all. So save the report: write it as **JSON** and upload it as an **artifact**, a file kept on the run page (90 days by default).
 
-1. Create a branch for the change, so `main` stays untouched.
-2. Add the workflow as `.github/workflows/trivy.yml`.
-3. Commit and push. The push itself triggers the first scan, because the workflow listens for `push`.
-4. Open the **Actions** tab and read the report in the run's log.
-5. Open a pull request with the findings in its description: totals per severity, the critical findings, and the versions that fix them.
-6. Once the first repository works, roll the same file out to the others **one at a time**, checking each run before moving on.
+Use both formats: a **table** in the log for humans, and **JSON** for tools and dashboards.
 
-Three rules I follow on every rollout like this:
+## 6. A green tick does not mean "no vulnerabilities"
 
-- **A green checkmark does not mean "no vulnerabilities".** By default Trivy reports but does not fail the run. Read the log.
-- **Commit only the files you mean to change.** Stage the workflow file by its exact path, so unrelated local changes never ride along.
-- **Prove it on one repository, then roll out.** The first one is where the surprises are; the rest should be quick and boring.
+By default, Trivy **reports** problems but doesn't **fail** the run. So a green tick only means *the scan ran*. Open the log and read it.
 
-## Reading the report
+The most useful column is **Fixed Version**: the version that fixes each problem. That column is your to-do list. Work from the top of the severity list down: CRITICAL, HIGH, MEDIUM, LOW.
 
-Each row is one vulnerability in one library:
+## 7. Prove it on one repository, then roll it out
 
-- **Library**: the affected package.
-- **Vulnerability**: its public ID (`CVE-…` or `GHSA-…`).
-- **Severity**: from worst to least: CRITICAL, HIGH, MEDIUM, LOW, UNKNOWN.
-- **Installed Version**: what you have now.
-- **Fixed Version**: the version that fixes it. This column is your to-do list.
+The first repository is where the surprises are. Get it fully working there, then roll the same file out to the others **one at a time**, checking each run before moving on. The rest should be quick and boring, which is exactly what you want.
 
-**Direct vs indirect dependencies.** The libraries you choose are listed in `package.json`. Each of them pulls in others, which pull in others, and all of them are installed. The complete list with exact versions is in `package-lock.json`, which is why Trivy scans the lockfile. When a finding is in an indirect library, the fix is often to upgrade the direct library that brought it in.
+And commit only the workflow file, staged by its exact path, so no unrelated local change rides along.
 
-## What the first scans showed
+## 8. Tell the story in the pull request
 
-Three of the five repositories had **critical** findings, mostly in the web framework and the authentication libraries of the front-end apps. Every one of them already had a fixed version available. Resolving them is a separate, careful piece of work (upgrade, then verify), which I cover in [the next article](../fixing-every-critical-vulnerability/).
+Don't make the reviewer dig through logs. Put the result in the description: totals per severity, the critical findings, and the versions that fix them. They see the risk at a glance and can approve with confidence.
 
-## What Trivy cannot see
+On my rollout, three of the five repositories had **critical** findings, mostly in the web framework and the login libraries. Every single one already had a fixed version available.
 
-Bugs in your own code (that needs **SAST**) and problems that only appear while the app is running (that needs **DAST**). Dependency scanning is one layer of defence, not the whole wall.
+## 9. Block the build only after the backlog is clean
 
-## The next step: make criticals block the build
+It's tempting to make the scan fail the build on day one. Don't. With 17 criticals waiting, every build turns red, and people quickly learn to ignore red.
 
-Once the existing criticals are fixed, the scan should stop being only informative. Trivy can fail the job when it finds what you choose:
+Fix the backlog first. **Then** make the scan strict:
 
 ```yaml
-with:
-  scan-type: fs
-  scan-ref: .
-  severity: CRITICAL
-  ignore-unfixed: true
-  exit-code: "1"
+severity: CRITICAL
+ignore-unfixed: true   # only fail when a fix actually exists
+exit-code: "1"
 ```
 
-With branch protection requiring this check, a pull request that introduces a critical vulnerability with an available fix can no longer be merged.
+Add branch protection that requires this check, and a pull request that brings in a fixable critical vulnerability can no longer be merged.
 
-## Key takeaways
+## The short version
 
-- A build pipeline is a factory line for code: **CI** checks it, **CD** ships it.
-- **Trivy is mainly SCA**: it checks your libraries, plus secrets and configuration files, not your own code.
-- Pin actions to commit SHAs, and keep a **JSON artifact** of every report.
-- A green checkmark only means the scan ran. **Read the report**, and use the "Fixed Version" column as the to-do list.
-- Prove it on one repository, then roll it out.
-- Once the backlog is clean, **fail the build on CRITICAL**.
+- A pipeline is a factory line: **CI checks it, CD ships it**.
+- Trivy mainly checks your **libraries**. A clean report isn't a safe app.
+- Most risk sits in **indirect** libraries you never chose.
+- **Pin actions to commits**, not tags.
+- **Save the JSON report** as an artifact; the machine forgets everything.
+- **Green means "the scan ran"**. Read the report, and use "Fixed Version" as your to-do list.
+- Prove it on **one repository**, then roll out one by one.
+- Put the results **in the PR description**.
+- **Fail the build on CRITICAL** only once the backlog is clean.

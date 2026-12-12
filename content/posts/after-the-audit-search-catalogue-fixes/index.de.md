@@ -1,115 +1,78 @@
 ---
-title: "Nach der Prüfung: Ein Filter, der nur eine Seite kannte, und weitere Korrekturen im Katalog"
+title: "Lass deine Bildschirme nicht lügen: 6 Lehren aus Suchergebnissen und Listen"
 date: 2026-12-08
-description: "Folgearbeit an einem Studienkatalog: Beschriftungen, die aus „unbekannt“ eine Behauptung machten, zwei Adressen für ein Formular, ein Suchfilter, dessen Optionen nur von der aktuellen Seite kamen, und ein Hochschulprofil, vervollständigt aus offiziellen Quellen."
-tags: ["Suche", "Paginierung", "Datenqualität", "nestjs", "next.js"]
+lastmod: 2026-12-12
+description: "Expertentipps, wie man Daten ehrlich zeigt: die eigenen Daten suchen wie ein Besucher, drei Zuständen drei Beschriftungen geben, eine Adresse pro Aufgabe, Filter aus dem ganzen Katalog bauen, Datensätze aus offiziellen Quellen vervollständigen und prüfen, woher Bilder kommen dürfen."
+tags: ["Suche", "Datenqualität", "UX", "Web-Architektur"]
 ---
 
-## Ausgangslage
+Ein Formular zu reparieren ist nur die halbe Arbeit. Die andere Hälfte ist jede Stelle, an der diese Daten wieder auftauchen: Suchergebnisse, Karten, Filter, Profilseiten.
 
-Nach der [Prüfung des Formulars](/de/posts/auditing-a-self-service-form/), mit dem Institutionen ihre Studienangebote veröffentlichen, habe ich ein echtes Angebot darüber veröffentlicht. Als ich es so suchte, wie es Besucher tun, zeigten sich vier weitere Probleme. Keines war ein Absturz, und jedes zeigte Besuchern etwas, das nicht stimmte.
+Nachdem ich [ein Formular repariert hatte](/de/posts/auditing-a-self-service-form/), in dem Institutionen ihre Studienangebote veröffentlichen, habe ich ein echtes Studienangebot veröffentlicht und es dann gesucht wie ein Besucher. Nichts ist abgestürzt. Aber vier Ansichten zeigten Dinge, die nicht stimmten. Jede davon hat mir eine Regel beigebracht, die sich zu merken lohnt.
 
-## 1. Beschriftungen, die aus „unbekannt“ eine Behauptung machen
+## 1. Such deine Daten so, wie ein Besucher es tun würde
 
-Seit der Prüfung speichert das Gebührenfeld „nicht erfasst“ als `null` statt als `0`. Die Suchkarten zeigten aber weiterhin **„Kostenlos“** für jedes Angebot ohne Gebühr. Genauso zeigte eine Karte **„Privat“**, wenn niemand angegeben hatte, ob die Hochschule öffentlich oder privat ist.
+Hör nicht bei „wurde gespeichert“ auf. Such danach. Filter danach. Öffne die Karte. Öffne die Seite. Genau dort versteckten sich alle vier Probleme, und keins davon wäre im Formular selbst je aufgefallen.
 
-Die Korrektur war an beiden Stellen dieselbe: Ein Wert mit drei Zuständen braucht drei Beschriftungen.
+## 2. Drei Antworten brauchen drei Beschriftungen
 
-| Gespeicherter Wert | Beschriftung |
+Im Formular hatte ich „wir kennen die Gebühr nicht“ schon ehrlich gemacht: Es wurde als *nichts* (`null`) gespeichert statt als `0`. Die Suchkarten machten aus „nichts“ aber immer noch **„Kostenlos“**. Und eine Hochschule, bei der niemand eingetragen hatte, ob sie staatlich oder privat ist, erschien als **„Privat“**.
+
+Ein Wert, der *ja*, *nein* oder *unbekannt* sein kann, braucht für jeden Fall eine Beschriftung:
+
+| Gespeicherter Wert | Was die Karte zeigt |
 | --- | --- |
 | eine Zahl | die Gebühr |
 | `0` | Kostenlos |
-| `null` | Nicht erfasst |
+| nichts (`null`) | Nicht angegeben |
 
-Bei öffentlich oder privat zeigt `true` „Öffentlich“, `false` „Privat“ und `null` gar nichts. Außerdem habe ich dem Hochschul-Editor das fehlende Feld „Öffentlich oder privat“ hinzugefügt, damit man `null` bewusst setzen, ändern und leeren kann.
+Bei staatlich oder privat: Ja zeigt „Staatlich“, Nein zeigt „Privat“, und unbekannt zeigt gar nichts. Außerdem habe ich das fehlende Feld im Hochschul-Editor ergänzt, damit man den Wert bewusst setzen, ändern und löschen kann.
 
-**Lehre:** Wer „unbekannt“ ehrlich speichert, muss den Wert bis zu jeder Stelle verfolgen, an der er angezeigt wird.
+**Regel:** Wenn du deine gespeicherten Daten ehrlich über „unbekannt“ machst, verfolge diesen Wert bis zu **jeder** Ansicht, die ihn zeigt. Eine vergessene Karte reicht, um Besuchern etwas Falsches zu erzählen.
 
-## 2. Ein Formular, eine Adresse
+## 3. Eine Aufgabe, eine Adresse
 
-Administratoren und Institutionen nutzten dasselbe Formular für Studienangebote unter zwei Adressen, eine pro Rolle. Links, Hilfetexte und Lesezeichen waren auf beide verteilt, und beide Seiten mussten von Hand gleich gehalten werden.
+Admins und Institutionen bearbeiteten Studienangebote mit demselben Formular, aber unter zwei verschiedenen Adressen, eine pro Rolle. Dadurch war alles doppelt: Links, Hilfetexte und Lesezeichen, dazu zwei Seiten, die man von Hand gleich halten musste.
 
-Ich habe das Formular unter eine einzige Adresse gelegt, die die Rolle selbst prüft, und dauerhafte Weiterleitungen von den alten Adressen eingerichtet, damit kein bestehender Link und kein Lesezeichen kaputtgeht. Jeder Button zeigt jetzt auf die neue Adresse.
+Ich habe das Formular auf **eine Adresse** verlegt, die die Rolle des Nutzers selbst prüft, und dauerhafte Weiterleitungen von den alten Adressen eingerichtet. So bricht kein bestehender Link und kein Lesezeichen.
 
-**Lehre:** Die Rolle entscheidet, was jemand tun darf, nicht welche URL er kennen muss.
+**Regel:** Die Rolle sollte entscheiden, was jemand *darf*, nicht, welche URL er kennen muss. Das ist eine gute Gewohnheit für jede App mit mehreren Arten von Nutzern.
 
-## 3. Ein Filter, der nur die aktuelle Seite kannte
+## 4. Ein Filter muss den ganzen Katalog kennen, nicht nur die aktuelle Seite
 
-Die Suche hat einen Filter **Stadt / Institution** mit Suchfeld. Ein Besucher meldete: Wer eine Stadt eintippte, die eindeutig Angebote hatte, sah *„Keine Hochschulen oder Städte gefunden“*, aber nur auf der zweiten Ergebnisseite.
+Diesen Fehler hat ein Besucher gemeldet: Wer eine Stadt eintippte, in der es eindeutig Studienangebote gab, bekam *„Keine Hochschulen oder Städte gefunden“*, aber nur auf Seite 2 der Ergebnisse.
 
-### Die Ursache
+Die Ursache: Der Filter baute seine Auswahl aus den Ergebnissen, die **schon im Browser geladen** waren. Ergebnisse kommen seitenweise, also kannte der Filter auf Seite 2 nur die Städte von Seite 2. Alles andere im Katalog existierte für ihn schlicht nicht.
 
-Der Filter baute seine Optionen aus den Angeboten, die **bereits im Browser geladen** waren. Ergebnisse kommen seitenweise, also kannte der Filter auf Seite 2 nur die Städte und Hochschulen von Seite 2. Alles andere im Katalog existierte für den Filter nicht.
+Es gab noch eine zweite Lücke. Ein Studienangebot kann jetzt in einer anderen Stadt unterrichtet werden als seine Hochschule. Die Suche selbst fand schon beide Städte, der Filter bot aber nur eine an.
 
-Eine zweite Lücke stammte aus der früheren Arbeit: Ein Angebot kann jetzt in einer anderen Stadt unterrichtet werden als seine Hochschule. Die Suche selbst fand bereits **beide** Städte, die Optionen enthielten aber nicht beide.
+Die Lösung: Die Auswahl kommt jetzt vom Server, für den **ganzen** Katalog, gebaut vom **selben Code**, der auch die Suche baut. So kann der Filter nie etwas anbieten, das die Suche nicht findet, und nichts übersehen, das sie findet. Wenn das Laden der Auswahl fehlschlägt, funktioniert der Filter weiter wie früher.
 
-### Die Korrektur
+**Regel:** Wenn Daten seitenweise kommen, ist alles, was aus „dem Geladenen“ gebaut wird, aus einer **Stichprobe** gebaut. Summen, Zählungen und Filteroptionen brauchen das ganze Bild, also frag den Server.
 
-Die Optionen kommen jetzt vom Server, für den **ganzen Katalog**, mit denselben Filtern wie die Suche selbst:
+**Architektur-Tipp:** Lass die Suche und ihre Filteroptionen eine einzige Funktion teilen, die die Auswahl des Nutzers in Datenbankbedingungen übersetzt. Zwei Kopien dieser Logik laufen früher oder später auseinander.
 
-```ts
-// Suche und Optionen nutzen denselben Baustein für die where-Bedingung,
-// damit der Filter nie eine Option anbietet, die die Suche nicht findet.
-async searchLocationOptions(options: ProgramSearchFilterOptions) {
-  const where = await this.buildSearchWhere(options);
-  const rows = await this.prisma.programs.findMany({ where, select: { /* Stadtfelder */ } });
-  // Stadt der Hochschule UND Stadt des Unterrichts hinzufügen,
-  // Duplikate entfernen, alphabetisch sortieren
-}
-```
+## 5. Vervollständige einen Datensatz im Vergleich mit guten
 
-- Zuerst habe ich die bestehende Filterlogik in eine eigene Funktion, `buildSearchWhere`, verschoben, und die Suche ruft sie auf. So stimmen Suche und Optionen immer überein.
-- Ein neuer Endpunkt liefert alle passenden Hochschulen und Städte, mit beiden Städten für jedes Angebot.
-- Das Front-End lädt die vollständige Liste einmal und führt sie mit dem bereits Geladenen zusammen. Schlägt die Anfrage fehl, funktioniert der Filter wie vorher.
-- Eine Hochschule ist über ihren Anzeigenamen und über ihren offiziellen Namen auffindbar.
+Die Hochschule, die ich vorher angelegt hatte, sah leer aus: kein Logo, keine Fotos, keine Adresse. Die anderen hatten das alles. Also habe ich sie Feld für Feld mit drei vollständigen Hochschulen verglichen und jede Lücke aufgeschrieben.
 
-Beide Seiten haben Unit-Tests: Das Back-End liefert beide Städte und jede Hochschule, und das Front-End führt die Listen richtig zusammen und entfernt Duplikate.
+Dann habe ich jeden fehlenden Wert von den **offiziellen Seiten** der Hochschule geholt: Adresse, Gründungsjahr, die Seite für internationale Bewerber, anerkannte Sprachzertifikate, wer Unterlagen beglaubigen darf, und den richtigen Kontakt. Die vollständige Liste habe ich dem Reviewer gezeigt, **bevor** ich etwas geändert habe, und erst nach seiner Freigabe übernommen.
 
-### Prüfung
+Unterwegs fand ich einen eigenen Fehler: Ein früheres Speichern hatte den Kontakt des Studienangebots als Kontakt der Hochschule eingetragen. Ich habe ihn behoben und es offen gesagt. Eigene Fehler offen zuzugeben gehört zum Job und schafft Vertrauen.
 
-Ich habe genau den gemeldeten Fall geprüft: Seite 2, Name der Stadt eintippen. Hochschule und Stadt erscheinen jetzt beide, und die Auswahl zeigt jeweils das Angebot.
+**Regel:** Um einen Datensatz zu vervollständigen, vergleiche ihn mit guten, um die Lücken zu finden, nimm jeden Wert aus einer offiziellen Quelle, hol dir eine Freigabe und lies die gespeicherten Daten danach zurück.
 
-**Lehre:** Wenn Daten seitenweise kommen, ist alles, was aus „dem Geladenen“ gebaut wird, nur eine Stichprobe. Filter, Zählungen und Optionslisten brauchen die vollständige Menge vom Server.
+## 6. Prüf, woher Bilder kommen dürfen
 
-## 4. Ein Profil aus offiziellen Quellen vervollständigen
+Das Frontend zeigt nur Bilder von einer kurzen Liste erlaubter Hosts. Ein Link zu einem Foto irgendwo anders hätte eine kaputte Karte ergeben. Deshalb kamen Logo und Fotos über den plattformeigenen Upload, der sie auf einem erlaubten Host speichert. Und ich habe nur frei lizenzierte Bilder verwendet.
 
-Die Hochschule, die ich vorher angelegt hatte, zeigte kein Logo, keine Fotos und keine Adresse, während die anderen Hochschulen all das hatten. Ich habe sie Feld für Feld mit drei vollständigen Datensätzen verglichen und jede Lücke aufgelistet. Dann habe ich jeden Wert von den **offiziellen Seiten** der Hochschule genommen:
+**Regel:** Bevor du irgendein Bild verlinkst, finde heraus, welche Bild-Hosts dein Frontend erlaubt.
 
-- die Straßenadresse
-- das Gründungsjahr
-- die Seite für internationale Bewerber
-- die akzeptierten Deutschzertifikate und ihre Mindestniveaus
-- welche Stellen Kopien beglaubigen dürfen, aus dem eigenen Merkblatt der Hochschule
-- den offiziellen Kontakt für Bewerber
+## Die Kurzfassung
 
-Die vollständige Liste habe ich dem Reviewer vorgelegt, bevor ich etwas änderte, und sie erst nach der Freigabe eingetragen.
-
-Unterwegs gab es zwei Dinge zu lernen.
-
-**Die Plattform zeigt nur Bilder von freigegebenen Hosts.** Das Front-End nutzt eine Bildkomponente, die Bilder nur von einer kurzen Liste von Hosts lädt. Ein Link zu einem frei lizenzierten Foto auf einem anderen Host hätte die Karte kaputt gemacht. Deshalb liefen Logo und Fotos über den plattformeigenen Upload, der sie auf einem freigegebenen Host speichert. Ich habe frei lizenzierte Bilder verwendet.
-
-**Ich habe einen eigenen früheren Fehler korrigiert.** Ein früheres Speichern hatte den Kontakt des Angebots als Kontakt der Hochschule abgelegt. Das vervollständigte Profil ersetzt ihn durch den echten Kontakt der Hochschule, und ich habe die gespeicherten Daten danach geprüft.
-
-Der Admin-Editor deckt die meisten Felder ab. Einige, etwa die Fotos auf den Karten, haben dort kein Feld. Dafür habe ich ein kurzes Skript geschrieben, das nur diesen einen Datensatz ändert, und die Änderung wurde mit Freigabe des Verantwortlichen ausgeführt.
-
-**Lehre:** Um einen Datensatz zu vervollständigen, mit guten Datensätzen vergleichen, um die Lücken zu finden, jeden Wert aus einer offiziellen Quelle nehmen und nach dem Speichern die gespeicherten Daten zurücklesen.
-
-## Ergebnisse
-
-| | |
-| --- | --- |
-| Probleme, gefunden beim Suchen nach einem echten Datensatz | 4 |
-| Pull Requests | 5 (Front-End und Back-End), ein Anliegen pro Commit |
-| Tests | neue Unit-Tests für den Filter im Back-End und im Front-End |
-| Profil aus offiziellen Quellen vervollständigt | jedes fehlende Feld, dazu Logo und zwei Fotos |
-| Prüfung | jede Korrektur über die echte Oberfläche geprüft, auch genau der gemeldete Fall |
-
-## Checkliste
-
-- Nach dem Veröffentlichen echter Daten **so danach suchen wie ein Besucher**: suchen, filtern, öffnen.
-- Einem Wert mit drei Zuständen **drei Beschriftungen** geben; „unbekannt“ ist weder „kostenlos“ noch „privat“.
-- **Eine Adresse pro Aufgabe**; die Rolle auf der Seite prüfen und alte Adressen weiterleiten.
-- Filteroptionen nie aus der **aktuellen Ergebnisseite** bauen, sondern vom Server holen, mit **denselben Filtern** wie die Suche.
-- Suche und Optionen nutzen **einen gemeinsamen Baustein** für die where-Bedingung.
-- Datensätze **im Vergleich mit guten** vervollständigen, Werte aus **offiziellen Quellen** nehmen, Freigabe einholen, dann **die gespeicherten Daten zurücklesen**.
-- Prüfen, welche **Bild-Hosts** das Front-End erlaubt, bevor man ein Bild verlinkt.
+- Nach dem Veröffentlichen echter Daten **such sie wie ein Besucher**: suchen, filtern, öffnen.
+- Ein Wert mit drei Zuständen braucht **drei Beschriftungen**. „Unbekannt“ ist nicht „kostenlos“ und nicht „privat“.
+- **Eine Adresse pro Aufgabe.** Die Rolle entscheidet über Rechte, alte Adressen leiten weiter.
+- Seitenweise Daten sind eine Stichprobe. **Filteroptionen kommen vom Server**, gebaut vom selben Code wie die Suche.
+- Datensätze **im Vergleich mit guten** vervollständigen, aus **offiziellen Quellen**, mit Freigabe vorher.
+- Die **erlaubten Bild-Hosts** prüfen, bevor du ein Bild verlinkst.
