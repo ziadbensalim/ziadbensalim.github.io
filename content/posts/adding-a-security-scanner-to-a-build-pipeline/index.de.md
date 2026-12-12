@@ -1,163 +1,108 @@
 ---
-title: "Abhängigkeits-Scans in der CI-Pipeline mit Trivy und GitHub Actions"
+title: "Sicherheits-Scans in deiner Pipeline: 9 Dinge, die jeder Entwickler wissen sollte"
 date: 2026-12-01
-description: "Build-Pipelines, CI vs. CD, die wichtigsten Arten von Sicherheitsscannern und ein schrittweiser Rollout von Trivy als GitHub Action über mehrere Repositories, inklusive JSON-Berichten und der Auswertung der Ergebnisse."
+lastmod: 2026-12-12
+description: "Expertentipps für Abhängigkeits-Scans in der CI: die Pipeline verstehen, wissen, was der Scanner nicht sieht, Actions festpinnen, den Bericht aufbewahren, hinter den grünen Haken schauen, erst an einem Repository beweisen und Builds erst blockieren, wenn der Rückstand abgearbeitet ist."
 tags: ["Sicherheit", "ci-cd", "github actions", "trivy"]
 ---
 
-## Die Ausgangslage
+Dieses Setup sehe ich oft: Jeder Push wird automatisch veröffentlicht, aber nichts prüft den Code vorher. Das Ausliefern ist automatisiert, die Qualitätskontrolle nicht. Also geht alles live, was gepusht wird, auch Bibliotheken mit bekannten Sicherheitslücken.
 
-Eine Situation, die ich oft sehe: Die Hosting-Plattform veröffentlicht jeden Push automatisch, aber nichts prüft den Code, bevor er live geht. Das Deployment ist automatisiert, die Qualitätskontrolle nicht.
+Ich habe fünf Repositories ihre erste automatische Prüfung gegeben: einen Scan jedes Pushs auf bekannte Schwachstellen, mit **Trivy** als **GitHub Action**. Das hier würde ich jedem sagen, der dasselbe vorhat.
 
-Bei einem aktuellen Rollout über fünf Repositories war das Ziel, die erste automatische Prüfung in diesen Weg einzubauen: **jeden Push mit Trivy auf bekannte Schwachstellen in Drittbibliotheken scannen, als GitHub Action, mit einem Bericht nach Schweregraden.** Diese Anleitung erklärt die Konzepte dahinter und den genauen Rollout, den ich verwendet habe.
+## 1. Versteh die Pipeline, bevor du etwas hinzufügst
 
-## Was eine Build-Pipeline ist
+Eine Build-Pipeline ist ein Fließband für Code. Jede Station erledigt eine Aufgabe, und der Code geht nur weiter, wenn er besteht:
 
-Eine Build-Pipeline ist die Abfolge automatischer Schritte, die Code durchläuft zwischen „Ich habe meine Änderungen gespeichert“ und „Nutzer können es verwenden“. Man kann sie sich wie ein Fließband vorstellen: Jede Station erledigt eine Aufgabe, und das Produkt geht nur weiter, wenn es die Prüfung besteht.
+**Code holen → installieren → bauen → testen → scannen → ausliefern**
 
-1. **Code holen**: eine frische Kopie der neuesten Version.
-2. **Installieren** der Abhängigkeiten.
-3. **Bauen** (Build): den Quellcode in etwas Lauffähiges verwandeln.
-4. **Testen**: die automatischen Prüfungen ausführen.
-5. **Scannen**: nach Sicherheitsproblemen suchen. Hier gehört **Trivy** hin.
-6. **Ausliefern** (Deploy): online stellen.
+Warum automatisieren? Weil Menschen Schritte auslassen, wenn sie es eilig haben. Eine Pipeline führt bei jeder Änderung dieselben Prüfungen aus.
 
-Automatisierung ist wichtig, weil Menschen Schritte vergessen und Dinge übersehen, besonders unter Zeitdruck. Eine Pipeline führt jedes Mal dieselben Prüfungen aus, bei jeder Änderung.
+Zwei Begriffe, die du oft hören wirst:
 
-## CI vs. CD
+- **CI** (Continuous Integration) fragt: *Ist dieser Code in Ordnung?* Sie baut, testet und scannt jeden Push.
+- **CD** (Continuous Delivery oder Deployment) sagt: *Dann liefere ihn aus.*
 
-**CI (Continuous Integration)**: Jeder Push wird automatisch geprüft (gebaut, getestet, gescannt), damit Probleme gefunden werden, solange die Änderung noch klein und frisch ist.
+Ein Projekt mit CD, aber ohne CI liefert aus, was auch immer gepusht wurde. Genau diese Lücke beginnt ein Scanner zu schließen.
 
-**CD (Continuous Delivery oder Deployment)**: Sobald die Prüfungen bestanden sind, wird der Code automatisch auf einen Server ausgeliefert, wo die Nutzer ihn erreichen.
+## 2. Wisse, was dein Scanner sieht und was nicht
 
-Eine einfache Unterscheidung: CI beantwortet *„Ist dieser Code in Ordnung?“*, CD beantwortet *„Dann ab damit.“* Ein Projekt mit CD, aber ohne CI liefert alles aus, was gepusht wird, und genau diese Lücke schließt ein Scanner.
+Zuerst zwei Begriffe in einfachen Worten. Eine **Abhängigkeit** ist eine Bibliothek, die du installierst, statt den Code selbst zu schreiben. Eine **bekannte Schwachstelle** ist eine Sicherheitslücke, die schon jemand gefunden und veröffentlicht hat, mit einer Kennung wie `CVE-2026-12345`. Ein Abhängigkeits-Scanner vergleicht deine Bibliotheksversionen mit diesen öffentlichen Listen.
 
-## Arten von Sicherheitsscannern, und wo Trivy hineinpasst
+Es gibt mehrere Arten von Sicherheits-Scannern, und jede schaut auf etwas anderes:
 
-Zuerst zwei Begriffe. Eine **bekannte Schwachstelle** ist ein Sicherheitsfehler, der bereits gefunden und in einer öffentlichen Datenbank veröffentlicht wurde, mit einer ID wie `CVE-2026-12345`. Eine **Abhängigkeit** (Dependency) ist eine Bibliothek, die ein Projekt installiert, statt den Code selbst zu schreiben. Scanner vergleichen die Versionen der Abhängigkeiten mit diesen Datenbanken.
+| Scanner-Art | Schaut auf | Trivy? |
+| --- | --- | --- |
+| **SCA** (Kompositionsanalyse) | die Bibliotheken, die du installierst | **ja, seine Hauptaufgabe** |
+| Secret-Scan | versehentlich eingecheckte Passwörter oder Schlüssel | ja |
+| Konfigurations-Scan | Dockerfiles und andere Konfigurationsdateien | ja |
+| **SAST** (statische Analyse) | deinen eigenen Code | nein |
+| **DAST** (dynamische Analyse) | die laufende App, von außen angegriffen | nein |
 
-| Scanner-Typ | Was er prüft | Beispiel für einen Fund | Macht Trivy das? |
-| --- | --- | --- | --- |
-| SAST (statische Analyse) | Den eigenen Code, ohne ihn auszuführen | Eine Login-Funktion, die für SQL-Injection anfällig ist | Nein |
-| SCA (Software Composition Analysis) | Die installierten Bibliotheken | Eine Bibliotheksversion mit einer bekannten Schwachstelle | **Ja, seine Hauptaufgabe** |
-| Secret Scanning | Jede Datei im Repository | Ein Passwort oder API-Schlüssel, der versehentlich committet wurde | Ja, standardmäßig aktiv |
-| Fehlkonfiguration (IaC) | Dockerfiles, Kubernetes- und andere Konfigurationsdateien | Ein Container, der als Admin-Benutzer läuft | Ja |
-| Container-Image-Scanning | Ein gebautes Docker-Image | Veraltete Systempakete im Image | Ja |
-| DAST (dynamische Analyse) | Die laufende App, von außen geprüft | Eine Seite, die bei einem Angriff Daten preisgibt | Nein |
+**Regel:** Ein sauberer Trivy-Bericht heißt *deine Bibliotheken haben keine bekannten Probleme*. Er heißt **nicht**, dass deine App sicher ist. Dein eigener Code braucht andere Werkzeuge.
 
-Der entscheidende Punkt: **Trivy ist in erster Linie ein SCA-Werkzeug.** Ein sauberer Trivy-Bericht bedeutet, dass die Bibliotheken keine bekannten Probleme haben. Er bedeutet **nicht**, dass der eigene Code sicher ist; dafür braucht man ein SAST-Werkzeug.
+## 3. Das meiste Risiko steckt in Code, den du nie ausgesucht hast
 
-## GitHub Actions in fünf Begriffen
+Jede Bibliothek, die du installierst, bringt ihre eigenen Bibliotheken mit, und die bringen wieder ihre mit. Die meisten davon hast du nie ausgewählt, aber sie sind alle installiert. Die vollständige Liste mit genauen Versionen steht in `package-lock.json`, und genau diese Datei liest der Scanner.
 
-GitHub Actions führt Pipelines aus, die in Dateien unter `.github/workflows/` definiert sind. Keine Datei in diesem Ordner, keine Pipeline.
+Wundere dich also nicht, wenn ein kritischer Befund in einem Paket steckt, von dem du nie gehört hast. Die Lösung ist oft, die Bibliothek zu aktualisieren, die **du** ausgesucht hast und die es mitgebracht hat. (Mehr dazu im [nächsten Beitrag](../fixing-every-critical-vulnerability/).)
 
-- **Workflow**: die ganze Rezeptdatei.
-- **Event**: was ihn startet (der Block `on:`). `push` läuft bei jedem Push, `workflow_dispatch` fügt einen Button „Run workflow“ hinzu, `schedule` läuft nach Zeitplan.
-- **Runner**: eine frische, temporäre Maschine, die den Workflow ausführt (`runs-on:`). Sie wird nach dem Job gelöscht, samt allen Dateien.
-- **Job**: eine Gruppe von Schritten, die zusammen auf einem Runner laufen.
-- **Step**: eine Anweisung. `uses:` führt eine fertige Action aus, `run:` einen eigenen Befehl, und `with:` übergibt Einstellungen an eine Action.
+## 4. Pinne jede Action an einen Commit, nicht an einen Tag
 
-## Der Workflow
+Ein Workflow nutzt fertige Actions, etwa „Code auschecken“ oder „Trivy ausführen“. Du kannst sie über einen Tag (`v0.36.0`) oder über einen Commit ansprechen:
 
 ```yaml
-name: Trivy security scan
-
-on:
-  push:
-  workflow_dispatch:
-
-jobs:
-  trivy:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Get the code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Scan dependencies with Trivy
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          scan-type: fs
-          scan-ref: .
-          format: table
-
-      - name: Scan again and save the report as JSON
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          scan-type: fs
-          scan-ref: .
-          format: json
-          output: trivy-report.json
-
-      - name: Save the JSON report on the run page
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: trivy-report
-          path: trivy-report.json
+- uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
 ```
 
-Worauf es ankommt:
+Ein Tag kann später auf anderen Code umgebogen werden. Eine Commit-ID nicht. Bei einem **Sicherheits**werkzeug in deiner Pipeline zählt dieser Unterschied. Schreib die Version als Kommentar dazu, damit man sie trotzdem lesen kann.
 
-- **„Get the code“ kommt zuerst.** Der Runner startet leer; ohne Checkout gibt es nichts zu scannen.
-- `scan-type: fs` scannt die Dateien auf der Festplatte, und `scan-ref: .` beginnt im Wurzelverzeichnis des Repositorys.
-- **Jede Action ist auf einen vollständigen Commit-SHA festgepinnt**, mit der Version als Kommentar. Ein Tag wie `v0.36.0` kann auf anderen Code umgebogen werden, ein Commit-SHA nicht. Bei einem Sicherheitswerkzeug in der Pipeline macht das einen Unterschied.
-- Der **zweite Scan schreibt JSON**. Die Tabelle ist für Menschen, die das Log lesen; JSON ist für Werkzeuge und Dashboards.
-- Weil der Runner nach dem Job gelöscht wird, **lädt der letzte Schritt das JSON als Artefakt hoch**, eine Datei, die auf der Seite des Laufs zum Download bereitliegt (standardmäßig 90 Tage).
+## 5. Bewahre den Bericht auf, denn die Maschine vergisst alles
 
-## Der Rollout, Schritt für Schritt
+GitHub führt deinen Workflow auf einer frischen, temporären Maschine aus und zerstört sie nach dem Job, samt aller Dateien. Speichere den Bericht also: Schreib ihn als **JSON** und lade ihn als **Artefakt** hoch, eine Datei, die auf der Seite des Laufs aufbewahrt wird (standardmäßig 90 Tage).
 
-1. Einen Branch für die Änderung erstellen, damit `main` unberührt bleibt.
-2. Den Workflow als `.github/workflows/trivy.yml` anlegen.
-3. Committen und pushen. Der Push selbst startet den ersten Scan, weil der Workflow auf `push` hört.
-4. Den Tab **Actions** öffnen und den Bericht im Log des Laufs lesen.
-5. Einen Pull Request mit den Ergebnissen in der Beschreibung öffnen: Summen pro Schweregrad, die kritischen Funde und die Versionen, die sie beheben.
-6. Sobald das erste Repository funktioniert, dieselbe Datei **eines nach dem anderen** in die anderen ausrollen und jeden Lauf prüfen, bevor es weitergeht.
+Nutze beide Formate: eine **Tabelle** im Log für Menschen und **JSON** für Werkzeuge und Dashboards.
 
-Drei Regeln, die ich bei jedem solchen Rollout befolge:
+## 6. Ein grüner Haken heißt nicht „keine Schwachstellen“
 
-- **Ein grüner Haken bedeutet nicht „keine Schwachstellen“.** Standardmäßig berichtet Trivy, lässt den Lauf aber nicht fehlschlagen. Das Log lesen.
-- **Nur die Dateien committen, die man ändern will.** Die Workflow-Datei mit ihrem genauen Pfad vormerken, damit fremde lokale Änderungen nie mitrutschen.
-- **An einem Repository beweisen, dann ausrollen.** Beim ersten kommen die Überraschungen; der Rest sollte schnell und unspektakulär sein.
+Standardmäßig **meldet** Trivy Probleme, lässt den Lauf aber nicht **fehlschlagen**. Ein grüner Haken heißt also nur: *Der Scan ist gelaufen.* Öffne das Log und lies es.
 
-## Den Bericht lesen
+Die nützlichste Spalte ist **Fixed Version**: die Version, die das jeweilige Problem behebt. Diese Spalte ist deine To-do-Liste. Arbeite dich von oben nach unten durch die Schweregrade: CRITICAL, HIGH, MEDIUM, LOW.
 
-Jede Zeile ist eine Schwachstelle in einer Bibliothek:
+## 7. Beweise es an einem Repository, dann rolle es aus
 
-- **Library**: das betroffene Paket.
-- **Vulnerability**: seine öffentliche ID (`CVE-…` oder `GHSA-…`).
-- **Severity**: vom schlimmsten zum harmlosesten: CRITICAL, HIGH, MEDIUM, LOW, UNKNOWN.
-- **Installed Version**: was man jetzt hat.
-- **Fixed Version**: die Version, die das Problem behebt. Diese Spalte ist die To-do-Liste.
+Im ersten Repository stecken die Überraschungen. Bring es dort vollständig zum Laufen und verteile dann dieselbe Datei auf die anderen, **eins nach dem anderen**, und prüf jeden Lauf, bevor du weitermachst. Der Rest sollte schnell und langweilig sein, und genau das willst du.
 
-**Direkte vs. indirekte Abhängigkeiten.** Die Bibliotheken, die man auswählt, stehen in der `package.json`. Jede von ihnen bringt weitere mit, die wiederum weitere mitbringen, und alle werden installiert. Die vollständige Liste mit exakten Versionen steht in der `package-lock.json`, deshalb scannt Trivy die Lockfile. Steckt ein Fund in einer indirekten Bibliothek, besteht die Lösung oft darin, die direkte Bibliothek zu aktualisieren, die sie mitgebracht hat.
+Und committe nur die Workflow-Datei, mit ihrem genauen Pfad vorgemerkt, damit keine fremde lokale Änderung mitfährt.
 
-## Was die ersten Scans gezeigt haben
+## 8. Erzähl die Geschichte im Pull Request
 
-Drei der fünf Repositories hatten **kritische** Funde, vor allem im Web-Framework und in den Authentifizierungsbibliotheken der Frontend-Apps. Für jeden gab es bereits eine behobene Version. Sie zu beheben ist eine eigene, sorgfältige Arbeit (aktualisieren, dann überprüfen), die ich im [nächsten Artikel](../fixing-every-critical-vulnerability/) beschreibe.
+Lass den Reviewer nicht in Logs wühlen. Schreib das Ergebnis in die Beschreibung: Summen pro Schweregrad, die kritischen Befunde und die Versionen, die sie beheben. Er sieht das Risiko auf einen Blick und kann mit gutem Gefühl freigeben.
 
-## Was Trivy nicht sehen kann
+Bei meinem Rollout hatten drei der fünf Repositories **kritische** Befunde, vor allem im Web-Framework und in den Login-Bibliotheken. Für jeden einzelnen gab es schon eine behobene Version.
 
-Fehler im eigenen Code (dafür braucht man **SAST**) und Probleme, die erst bei laufender App auftreten (dafür braucht man **DAST**). Abhängigkeits-Scans sind eine Verteidigungsschicht, nicht die ganze Mauer.
+## 9. Blockiere den Build erst, wenn der Rückstand abgearbeitet ist
 
-## Der nächste Schritt: kritische Funde blockieren den Build
+Es ist verlockend, den Scan ab dem ersten Tag den Build fehlschlagen zu lassen. Lass es. Mit 17 wartenden kritischen Befunden wird jeder Build rot, und die Leute lernen schnell, Rot zu ignorieren.
 
-Sobald die vorhandenen kritischen Funde behoben sind, sollte der Scan nicht mehr nur informieren. Trivy kann den Job fehlschlagen lassen, wenn es findet, was man festlegt:
+Arbeite zuerst den Rückstand ab. **Dann** mach den Scan streng:
 
 ```yaml
-with:
-  scan-type: fs
-  scan-ref: .
-  severity: CRITICAL
-  ignore-unfixed: true
-  exit-code: "1"
+severity: CRITICAL
+ignore-unfixed: true   # nur fehlschlagen, wenn es wirklich eine Lösung gibt
+exit-code: "1"
 ```
 
-Wenn eine Branch Protection diese Prüfung verlangt, kann ein Pull Request, der eine kritische Schwachstelle mit verfügbarer Korrektur einführt, nicht mehr gemerged werden.
+Mit einem Branch-Schutz, der diese Prüfung verlangt, lässt sich ein Pull Request, der eine behebbare kritische Schwachstelle einschleppt, nicht mehr mergen.
 
-## Das Wichtigste in Kürze
+## Die Kurzfassung
 
-- Eine Build-Pipeline ist ein Fließband für Code: **CI** prüft ihn, **CD** liefert ihn aus.
-- **Trivy ist hauptsächlich SCA**: Es prüft die Bibliotheken, dazu Secrets und Konfigurationsdateien, aber nicht den eigenen Code.
-- Actions auf Commit-SHAs festpinnen und von jedem Bericht ein **JSON-Artefakt** aufbewahren.
-- Ein grüner Haken bedeutet nur, dass der Scan gelaufen ist. **Den Bericht lesen** und die Spalte „Fixed Version“ als To-do-Liste nutzen.
-- An einem Repository beweisen, dann ausrollen.
-- Sobald der Rückstand abgearbeitet ist, **den Build bei CRITICAL fehlschlagen lassen**.
+- Eine Pipeline ist ein Fließband: **CI prüft, CD liefert aus**.
+- Trivy prüft vor allem deine **Bibliotheken**. Ein sauberer Bericht ist keine sichere App.
+- Das meiste Risiko steckt in **indirekten** Bibliotheken, die du nie ausgesucht hast.
+- **Actions an Commits pinnen**, nicht an Tags.
+- **Den JSON-Bericht** als Artefakt speichern; die Maschine vergisst alles.
+- **Grün heißt „der Scan ist gelaufen“.** Lies den Bericht und nutze „Fixed Version“ als To-do-Liste.
+- Erst an **einem Repository** beweisen, dann eins nach dem anderen ausrollen.
+- Die Ergebnisse **in die PR-Beschreibung** schreiben.
+- **Den Build bei CRITICAL fehlschlagen lassen** erst, wenn der Rückstand abgearbeitet ist.

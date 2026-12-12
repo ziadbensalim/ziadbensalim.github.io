@@ -1,34 +1,34 @@
 ---
-title: "Auditing a Self-Service Form by Entering One Real Record"
+title: "Find What's Wrong with a Form Before Your Users Do"
 date: 2026-12-07
-description: "How I evaluate a multi-step data-entry form before external users rely on it: enter one real record from an official source, document every friction point in a fixed format, rank by severity, fix root causes in small commits, and verify each fix the same way."
-tags: ["ux", "forms", "testing", "prisma", "next.js"]
+lastmod: 2026-12-12
+description: "Expert tips for auditing a form: test it with one real record, write every finding the same way, look for seven common traps (from \"empty became zero\" to \"no review step\"), and check your fixes the same way you found the problems."
+tags: ["ux", "forms", "testing", "data quality"]
 ---
 
-## The goal
+A form that only your own team uses can get away with rough edges, because the team knows the workarounds. A form that strangers fill in on their own can't. Every unclear label turns into a support ticket, or worse, into wrong data that nobody notices.
 
-A form that only your own team uses can afford rough edges: the team knows the workarounds. A **self-service** form is different. When external users, such as partner organisations, enter their own data, every unclear label, misleading default or silent error becomes either a support ticket or, worse, wrong data that nobody notices.
+I audited a form where institutions publish their study programmes by themselves. One real programme, entered from start to finish, gave me **16 findings**. Here is the method I used, and the traps I now look for in every form I touch.
 
-The task here was a multi-step form in which institutions publish their programmes on a platform. The goal was stated in one sentence: *institutions should be able to add their programmes by themselves.* Before improving anything, I needed to know what actually stands in the way.
+## 1. Test with one real record, not with test data
 
-## Method: one real record, entered end to end
+Test data is shaped to fit the form. You type "Test 1" and "100" into the fields that exist, and everything looks fine. Real data doesn't care which fields exist.
 
-The most reliable way I know to evaluate a form is to **use it for real**: pick one genuine record, take the data from an official source document, and enter all of it, through every step, as the target user would.
+My real programme was run by one university but taught on a partner university's campus, in another city. The form had no way to say that: a programme's city always came from its university. No made-up entry would ever have shown this.
 
-Why a real record and not test data?
+**Try this:** pick one real record, take its data from an official source (a brochure, a web page), and enter **all** of it, through every step, the way the real user would.
 
-- **Test data is shaped to fit the form.** You type "Test 1" and "100" into the fields that exist, and the form looks fine. Real data does not care what fields exist.
-- **Real data brings real edge cases.** In my case, the programme was offered by one university but taught on the campus of a partner university in another city. The form had no way to express that: a programme's location always came from its university. No dummy entry would have revealed it.
-- **The source shows what is missing.** If the official document says nothing about fees, what should the form store? That question uncovered a data bug, described below.
+## 2. Come in through the front door
 
-Two rules while doing it:
+Start where the real user starts: the real **Add** button, not a URL you happen to know. If the form is hard to find, that's your first finding.
 
-1. **Use the same entry point as the target user.** Start from the real "Add" button, not from a URL you know. Navigation problems are findings too.
-2. **Write the note at the moment of friction.** Five minutes later you have adapted and forgotten that you were confused.
+## 3. Write the note the moment you're confused
 
-## A fixed format for every finding
+Five minutes later you've already adapted, and you've forgotten you were ever stuck. That moment of confusion is the most valuable data you'll get. Catch it live.
 
-Unstructured notes ("the documents part is messy") are hard to act on. I write every finding in the same five parts:
+## 4. Write every finding the same way
+
+"The documents part is messy" is impossible to act on. I write every finding in the same five parts:
 
 | Part | Question it answers |
 | --- | --- |
@@ -36,133 +36,92 @@ Unstructured notes ("the documents part is messy") are hard to act on. I write e
 | **What happened** | What did I do, and what did the form do? Facts only. |
 | **Why it matters** | What goes wrong for the user or for the data? |
 | **Suggestion** | One concrete improvement. |
-| **Severity** | 🔴 Blocker, 🟠 Major or 🟢 Minor |
+| **Severity** | Blocker, Major or Minor |
 
-Severity follows simple rules:
+The severity rules are simple:
 
-- **Blocker**: the user cannot finish, or the product shows an error.
-- **Major**: the user can finish, but is likely to make a mistake or store wrong data.
-- **Minor**: friction or inconsistency, with no wrong outcome.
+- **Blocker**: the user can't finish, or sees an error.
+- **Major**: the user finishes, but is likely to store something wrong.
+- **Minor**: annoying, but nothing ends up wrong.
 
-An example:
+Here's a real one:
 
 > **Where:** step 2, application deadlines.
 > **What happened:** adding a second intake created another *winter* intake, so I saved two winter intakes without noticing.
-> **Why it matters:** wrong terms mean wrong deadlines shown to applicants.
-> **Suggestion:** default the second intake to the other semester; warn when two intakes share a term.
-> **Severity:** 🟠 Major
+> **Why it matters:** applicants would see wrong deadlines.
+> **Suggestion:** make the second intake the other semester, and warn when two intakes share one.
+> **Severity:** Major
 
-## What the audit found
+The same format makes findings easy to sort, discuss and fix in the right order.
 
-One programme entered from a single source document produced **16 findings: 1 blocker, 9 major and 6 minor**. They fell into a few patterns that I now look for in every form.
+## 5. The seven traps to look for in every form
 
-### 1. Client state that drifts from the server
+My 16 findings fell into seven patterns. I now check every form for these.
 
-Clicking **Next** on the first step of a new programme showed *"An unexpected error occurred."* The back-end log explained why: a **unique constraint** failed.
+### Trap 1: the screen and the server disagree
 
-When a programme is created, the server also inserts a set of default display settings. The page, however, still held the empty list it had loaded *before* creation, so it tried to create the same settings again, and the database rejected the duplicates. The programme was saved; the user was told it was not, and would likely create it a second time.
+Clicking **Next** showed *"An unexpected error occurred."* But the programme had been saved. What happened: when the server created the programme, it also created some default settings in the background. The page still held its old, empty list, tried to create the same settings again, and the database refused the duplicates. So the user sees an error for something that worked, and probably creates it a second time.
 
-**Lesson:** whenever the server creates data as a side effect, the client either reloads it or the write must be **idempotent**, meaning that sending it twice gives the same result as sending it once.
+**Rule:** when the server creates data on its own, the page must reload it, or the save must be safe to send twice. A common way is an *upsert*: update the row if it exists, create it if it doesn't.
 
-### 2. "Unknown" silently stored as a value
+### Trap 2: empty quietly became zero
 
-The source document mentioned no fee, so I left the fee field empty. After saving, the field showed **0.00**. The new-programme form started with a fee of `0` instead of "not recorded", so *unknown* became *free*, and applicants would have been told the programme costs nothing.
+The source didn't mention a fee, so I left the field empty. After saving, it said **0.00**. The page would have told applicants the programme is free, when really nobody knew.
 
-**Lesson:** an empty field and the value zero mean different things. Store `null` for "not known", and only store a number that someone actually entered.
+**Rule:** "unknown" and "zero" are different answers. Store *nothing* (`null`) when nobody entered a value, and only store a number that someone actually typed.
 
-### 3. Defaults that create mistakes
+### Trap 3: a default nobody chose
 
-The second-intake example above. A default is a decision the user did not make. It should be the most likely correct answer, not just the first item in a list.
+The second-intake example above. A default is a decision the user didn't make, so make it the **most likely right answer**, not just the first item in the list.
 
-### 4. Wording that contradicts the screen
+### Trap 4: text that doesn't match the screen
 
-While creating a programme, the footer said that *"Save changes"* saves everything. There was no Save changes button on that screen.
+The footer said *"Save changes saves everything"*. There was no Save changes button on that screen. Help text must describe what is actually there.
 
-### 5. Dependencies discovered too late
+### Trap 5: something needed from elsewhere, found out halfway
 
-Accepted language certificates are configured once per university, not per programme. A new university has none, so the programme step showed an empty box, and nothing said where to add them. The user only learns about this halfway through the form.
+Accepted language certificates were set up per university, somewhere else entirely. A new university had none, so the step showed an empty box with no hint where to add them.
 
-### 6. Choice overload
+**Rule:** if a step depends on something set up elsewhere, say so early, and better still, let the user add it right there.
 
-The document-type dropdown had **86 options**, unsorted, with near-duplicates. The most common document was only findable under an unexpected name.
+### Trap 6: too many choices
 
-### 7. No review before publishing
+The document-type list had **86 options**, unsorted, with near-duplicates. The most common document hid under an unexpected name.
 
-**Publish** was available from the first step, and the last step had no summary of what had been entered.
+**Rule:** long lists need type-to-search, the common choices first, and no duplicates. Quick-add buttons for the usual few help even more.
 
-## Fixing: root causes, in two passes
+### Trap 7: publish without a review
 
-I fixed the findings in two passes, each as small commits with their own tests. Every fix had to pass one check first: **does it serve the stated goal?**
+**Publish** was available from the very first step, and there was no summary at the end.
 
-### First pass: what blocks or misleads
+**Rule:** end with a review step: a checklist of what's missing, each with a "Fix" link, and a summary of every step with "Edit" buttons. Show Publish only there.
 
-**The crash** became an upsert on the setting's unique key: update the row if it exists, create it otherwise. The client can now send the same settings any number of times.
+## 6. Fix in the right order
 
-```ts
-return prisma.sectionSetting.upsert({
-  where: { programId_key_locale: { programId, key, locale } },
-  update: values,
-  create: { programId, key, locale, ...values },
-});
-```
+First, fix what **blocks or misleads**: the crash, the fake "free", the bad default, the wrong text. Then the rest. One fix per change, each with its own test, and each checked against the goal of the whole task: *can institutions add their programmes by themselves?*
 
-A unit test calls the endpoint for a key that already exists and checks that it updates instead of failing.
+Some fixes were small (the upsert, storing `null` for an unknown fee). Others were real features: a review step, a searchable document picker, a separate teaching city for each programme, and adding certificates right inside the form. In the end, all 16 were fixed.
 
-**The fee** is now stored only when one was actually recorded:
+## 7. Check your fixes the same way you found the problems
 
-```ts
-tuitionCents: form.feeRecorded ? form.tuitionCents : null,
-```
+I checked every fix through the real screen, with the same kind of record as in the audit. That found a bug in **my own fix**.
 
-**The intake default** now picks the semester that is not covered yet:
+To show the teaching city in lists, I changed what a display field contained. But the editor also read the **university's** address from that same field, and saving the programme wrote it back to the university. One save would have quietly moved the whole university to the partner's city. I caught it because I looked at the stored data after the first save, before anything was overwritten.
 
-```ts
-const used = new Set(intakes.map((i) => i.term));
-const term = used.has("WINTER") && !used.has("SUMMER") ? "SUMMER" : "WINTER";
-```
+**Rule:** a field made for **showing** data must never be the source for **saving** data. When you change what a display field means, find every place that writes it back.
 
-**The wording** now matches the screen: while creating, the footer says that Next creates the programme as a draft; while editing, it describes the buttons that are really there.
+The same check found three smaller problems, which each got their own fix.
 
-### Second pass: everything else
+## 8. Be a good guest on shared data
 
-The remaining findings needed bigger changes, so I gave each one its own commit:
+The development database was shared with the whole team. So I only created what the task needed, and I removed everything I had added just for testing.
 
-- **Programme-specific locations.** A programme can now say where its classes take place, separately from its university. Location rows can be shared, so the save never edits a row that something else uses; it creates a new one instead. Lists and search cards show the teaching city, falling back to the university's.
-- **A final "Review & publish" step.** A checklist of what is required or recommended, each with a *Fix* link, and a summary of every step with *Edit* buttons. **Publish** only appears there.
-- **A searchable document picker.** Type to filter, common documents first, duplicates hidden, quick-add buttons for the usual documents.
-- **Intakes as cards** with full labels and a warning when two intakes share a semester.
-- **Fixed lists instead of free text** for languages and countries, so "German" and "Deutsch" can no longer be stored as two languages.
-- **Certificates inside the form.** Institutions can now add the certificates they accept directly in the programme step. That needed a new access check on the server: an institution may only change data of a university it is an owner or editor of.
-- **Unsaved changes** are shown, with a warning before leaving the page.
+## The short version
 
-### The verification found a bug in my own fix
-
-I checked every change in the real interface, with the same development record as in the audit. That paid off. To make lists show the teaching city, I changed the field that lists read the location from. But the programme editor read the **university's** address from the same field, and a full save writes that address back to the university. Saving the programme would have quietly moved the whole university to the partner campus city.
-
-Nothing was overwritten, because I checked the stored data after the first save. The fix: the editor now reads the university address from the university, not from a field meant for display.
-
-**Lesson:** a field that was made for showing data must not be the source for writing data. When you change what a display field means, search for every place that writes it back.
-
-The same check also found three smaller problems: a request for a programme that did not exist yet, an "Unsaved changes" message triggered by a search box, and a wrong breadcrumb. Each became its own fix.
-
-## Results
-
-| | Count |
-| --- | --- |
-| Findings from one real record | **16** (1 blocker, 9 major, 6 minor) |
-| Fixed | **all 16**, plus one unrelated back-end bug found along the way |
-| Problems found while verifying the fixes | 4, all fixed before review |
-| Pull requests | 5, across front end and back end, one commit per fix |
-| Tests | new unit tests for each back-end change and for the new list mapping |
-
-Every fix was verified the same way as the audit itself: through the real interface, with a development record. The development database was shared with the team, so I only created what the task needed and removed anything I had added just for testing, such as a test certificate.
-
-## Checklist
-
-- Audit a form by **entering one real record** from an official source, end to end, as the target user.
-- Start from the **real entry point**, and write each note **at the moment of friction**.
-- Use a **fixed format**: where, what happened, why it matters, suggestion, severity.
-- Look for the patterns: **state drift**, **unknown stored as a value**, **bad defaults**, **contradicting wording**, **late dependencies**, **choice overload**, **no review step**.
-- Make side-effect writes **idempotent**; store **`null`**, not `0`, for "unknown".
-- Fix what blocks or misleads the target user first, **one concern per commit**, and check every fix against the goal.
-- **Verify fixes like the audit**, through the real interface, and check the stored data after saving: a display field must never be the source for a write.
+- Audit a form with **one real record** from an official source, entered end to end.
+- Come in through the **real entry point**, and write notes **the moment** you're confused.
+- One format for every finding: where, what happened, why it matters, suggestion, severity.
+- Check for the seven traps: **screen vs server**, **empty became zero**, **bad defaults**, **wrong text**, **late dependencies**, **too many choices**, **no review step**.
+- Fix what blocks or misleads first, one fix per change.
+- Check fixes through the real screen, and **read back the stored data**. Display fields never feed a save.
+- On shared data, create only what you need and clean up after.

@@ -1,208 +1,133 @@
 ---
-title: "Getting Productive in a New Codebase and Shipping Your First Change"
+title: "Your First Week in a Big Codebase: Find Your Way, Then Ship Safely"
 date: 2026-11-30
-description: "How I map an unfamiliar codebase quickly (apps, APIs, status codes, ports, Next.js routing, environment variables) and the Git and pull-request workflow I use to ship every change safely."
-tags: ["git", "github", "workflow", "next.js", "web architecture"]
+lastmod: 2026-12-12
+description: "Expert tips for a new codebase: draw the map before you code, know where not to look, let status codes point you, read the folder tree as a site map, keep secrets out of Git, and a simple Git routine that keeps every change safe."
+tags: ["git", "workflow", "next.js", "web architecture"]
 ---
 
-## Two things to master first
+Joining a team with thousands of files feels like being dropped into a new city without a map. Here's the good news: you don't need to read all of it. You need two things: a **map** of the system, and a **safe way** to make changes. These are the habits I use in every new codebase.
 
-Whenever I start on a new product, I focus on two things before writing any feature code:
+## Part 1: Find your way
 
-1. **A map of the system**: which apps exist, how they talk to each other, and where each kind of code lives.
-2. **The team's change workflow**: how a change travels from my laptop to the main branch, reviewed and traceable.
+### 1. A product is several apps, so draw the map first
 
-With these two in place, you can navigate thousands of files and contribute safely from the first week. This guide covers both, the way I apply them in practice.
+What users see as "one website" is usually several separate apps:
 
-## Part 1: Map the system
+- **Front ends** run in the browser: pages, forms, buttons.
+- **Back ends** run on a server: they log people in, apply the rules, and read and write the **database**.
 
-### A product is several apps
+The front end never touches the database directly. It sends a request to its back end ("save this form"), and the back end answers.
 
-What users see as "one website" is usually **several separate applications**, each in its own repository:
+**Try this:** on day one, write down **which front end talks to which back end, and which database each back end owns.** Not every front end talks to every back end, and knowing the pairs is what makes debugging fast.
 
-- **Front-end apps** run in the browser: pages, forms, buttons. In modern stacks they are typically written in TypeScript with React.
-- **Back-end apps** (APIs or services) run on a server. They authenticate users, apply business rules and read or write the **database**.
+### 2. Know where *not* to look
 
-The front end never talks to the database directly. It sends an HTTP **request** to its back end ("save this form", "give me my profile"), and the back end returns a **response**, usually as **JSON**.
+Say a user clicks **Publish** and the item never appears. With the map, I open exactly two places: the front end that owns that page (was the request even sent?) and the back end behind it (was it saved?). Every other app is innocent, so I don't waste time there.
 
-The first thing I write down in a new team is the pairing: **which front end talks to which back end, and which database each back end owns.** Not every front end talks to every back end, and knowing the pairs is what makes debugging fast.
+Knowing where not to look saves as much time as knowing where to look.
 
-> **Triage example.** A user fills in a form, clicks "Publish", and the item never appears. I open exactly two places: the **front end** that owns the page, to confirm the request was actually sent, and the **back end** behind it, to confirm the data was saved. The other apps are not involved, so I don't look there. Knowing where *not* to look saves as much time as knowing where to look.
+### 3. Let the status code point you
 
-### Read the status code first
+Every answer from a server carries a three-digit status code. The first digit tells you which side to investigate:
 
-Every response carries a three-digit **HTTP status code**. The first digit tells you which side to investigate:
-
-| Code | Meaning | Where to look |
+| Code | Meaning | Look at |
 | --- | --- | --- |
-| **2xx** (200, 201) | Success | Nothing to fix |
-| **3xx** (301, 302) | Redirect | Usually expected behaviour |
-| **4xx** (400, 401, 403, 404) | Bad request: invalid data, not logged in, not allowed, not found | Usually the client side |
-| **5xx** (500, 502, 503) | The server failed or could not be reached | The server side |
+| **2xx** | It worked | Nothing to fix |
+| **3xx** | Redirect | Usually expected |
+| **4xx** | Bad request: wrong data, not logged in, not allowed, not found | The request, usually the front end |
+| **5xx** | The server failed or couldn't be reached | The server |
 
-A **500** or **502** means the problem is on the server, not in the user's account, so resetting a password will not help. A **502** in particular often means one server could not reach the next one in the chain.
+Two tips from experience: with a **500**, resetting the user's password won't help, because the problem isn't their account. And a **502** often means one server couldn't reach the next one in the chain.
 
-### localhost and ports
+### 4. One app, one port
 
-During development, each app runs on your own machine and is opened at an address like:
+While developing, apps run on your own computer at addresses like `http://localhost:3000`. **localhost** means "this computer" (which is why a localhost link is useless to anyone else), and **3000** is the **port**. Think of the computer as a building and the port as the apartment number.
 
-```
-http://localhost:3000
-```
+Two apps can't live in the same apartment. If your team runs several front ends side by side, give each one a **fixed port** in its start script, like `next dev -p 3001`, so they never fight.
 
-- **localhost** means "this computer". The request never leaves your machine, which is why a `localhost` link is useless to anyone else.
-- **3000** is the **port**. Think of the computer as a building and the port as the apartment number. Each running app needs its own.
+### 5. In Next.js, the folder tree is the site map
 
-Two apps cannot listen on the same port at the same time. When a team regularly runs several front ends side by side, I give each one a **fixed port** in its `package.json`, so they never collide:
+With the Next.js App Router, folders *are* the pages. Learn four rules and you can find any page in seconds:
 
-```json
-"scripts": {
-  "dev": "next dev -p 3001",
-  "start": "next start -p 3001"
-}
-```
+- A folder becomes a page **only if it contains `page.tsx`**.
+- A folder in **square brackets**, like `[id]`, is a part of the URL that changes. One file serves thousands of pages.
+- A folder in **round brackets**, like `(home)`, organises files but doesn't appear in the URL.
+- **`layout.tsx`** wraps every page below it, for shared parts like the header.
 
-### In Next.js, folders are routes
+So the page at `/shop/products/42` lives in `app/shop/products/[id]/page.tsx`. Read the URL like a path.
 
-With the Next.js **App Router**, the folder structure *is* the list of pages. Once you know the rules, you can find any page in seconds:
+### 6. Learn the neighbourhoods
 
-- Everything under `app/` can become a URL.
-- A folder becomes a page **only if it contains a `page.tsx` file**.
-- Folder names joined with `/` give the path.
+Outside the pages, most React projects follow the same pattern:
 
-```
-src/app/page.tsx                    →  /
-src/app/about/page.tsx              →  /about
-src/app/blog/page.tsx               →  /blog
-src/app/blog/[slug]/page.tsx        →  /blog/anything-here
-```
+- **`components/ui/`**: small building blocks such as buttons, inputs and dialogs.
+- **`lib/`**: helpers that aren't visual, like dates, roles and permissions, and the code that calls the API.
+- **`modules/`** or **`features/`**: bigger chunks of logic, one folder per feature.
 
-- **`[slug]`** is a **dynamic segment**: the page receives the value from the URL (`/blog/my-post` gives `slug = "my-post"`), so one file serves thousands of pages.
-- A folder in **parentheses**, like `(home)`, is a **route group**: it organises files but does not appear in the URL. `src/app/(home)/pricing/page.tsx` is simply `/pricing`.
-- **`layout.tsx`** wraps every page below it, for shared parts such as the header and footer.
+A button looks wrong everywhere? `components/ui/`. A permission rule is wrong? `lib/`. One feature misbehaves? Its module.
 
-So the page at `/shop/products/42` lives in something like `src/app/shop/products/[id]/page.tsx`, with `id = "42"`.
+### 7. Settings live in environment variables, and secrets never travel
 
-### Where the rest of the code lives
-
-Outside `app/`, most React codebases follow the same pattern:
-
-- **`components/`**: reusable interface pieces. `components/ui/` holds the small building blocks: buttons, inputs, dialogs.
-- **`lib/`**: non-visual helpers: date utilities, roles and permissions, API clients and configuration.
-- **`modules/`** or **`features/`**: larger blocks of logic grouped by feature, such as payments or notifications.
-
-If a button looks wrong everywhere, I go to `components/ui/`. If a permission rule is wrong, `lib/`. If one feature misbehaves, its module.
-
-### Configuration lives in environment variables
-
-Server addresses, API keys and other settings are not hard-coded. They live in a `.env` file on each machine and server, and the code reads them by name (`process.env.SOMETHING`). The same code then runs on a laptop, a staging server and production, each with its own values.
+Server addresses and keys aren't written in the code. They live in a `.env` file on each machine, so the same code runs on your laptop and in production with different values.
 
 Two rules I never break:
 
 - **Secrets never go into Git.** Anyone with access to the repository could read them.
-- In Next.js, any variable starting with **`NEXT_PUBLIC_`** is sent to the browser, so it must never contain a secret.
+- In Next.js, anything starting with **`NEXT_PUBLIC_`** is sent to the browser. **Never** put a secret there.
 
-## Part 2: Ship a change with the Git workflow
+## Part 2: Ship safely
 
-Every change, from a one-word typo fix to a large feature, follows the same path. Here it is with a small documentation change as the example.
-
-### The vocabulary
-
-- **Repository (repo)**: a project folder whose full history is tracked by Git.
-- **Local vs remote**: the copy on your machine vs the shared copy on GitHub, called `origin` by default.
-- **Branch**: an isolated line of work. `main` is the official version; every change happens on its own branch.
-- **Commit**: a saved snapshot of changes, with a message explaining them.
-- **Push**: sending your commits to GitHub.
-- **Pull request (PR)**: a request to review your branch and merge it into `main`.
-
-### Step 1: start from an up-to-date main
+Every change, from a one-word typo fix to a big feature, should travel the same road. Here's the whole routine:
 
 ```bash
-git checkout main
-git pull
+git checkout main && git pull          # start from the latest version
+git checkout -b fix/short-clear-name   # one task, one branch
+git status                             # what does Git see?
+git add path/to/the/file               # stage exactly what you mean
+git commit -m "fix: what and why"
+git push -u origin fix/short-clear-name
 ```
 
-Your machine does not update itself. Branching from an outdated `main` builds your work on an old version of the project and invites conflicts later. **Always pull before you branch.**
+And the habits that make it work:
 
-### Step 2: create a branch with a clear name
+### 8. Pull before you branch
 
-```bash
-git checkout -b docs/update-readme
-```
+Your computer doesn't update itself. If you branch from an old `main`, you build on an old version of the project and invite conflicts later.
 
-`-b` creates the branch and switches to it. A prefix tells reviewers what kind of change to expect:
+### 9. One task, one branch, a name that says what it is
 
-- `docs/` for documentation
-- `feat/` for a new feature
-- `fix/` for a bug fix
-- `chore/` for maintenance, such as dependency updates or configuration
+Start branch names with the kind of change: `feat/` for a feature, `fix/` for a bug, `docs/` for documentation, `chore/` for maintenance. Reviewers know what to expect before they open it.
 
-A new branch starts as an exact copy of `main`. It only diverges once you commit something on it.
+### 10. Make `git status` a reflex
 
-### Step 3: make the change and check what Git sees
+Run it before and after every step. It costs nothing and prevents most mistakes.
 
-```bash
-git status
-```
+### 11. Stage files by name, not with `git add .`
 
-Modified files appear in red: changed, but not yet selected for the next commit. I run `git status` before and after every step. It costs nothing and prevents most mistakes.
+Staging exists so you can choose. `git add .` grabs everything, including generated files and that unrelated edit you forgot about. Name the files that belong to the task.
 
-### Step 4: stage exactly what you mean, then commit
+### 12. Check where you are before changing anything
 
-```bash
-git add README.md
-git commit -m "docs: update README"
-```
+Teams often have several repositories that look alike, and Git will happily let you commit to the wrong one. Before you start: `pwd` (which folder?), `git remote -v` (which repository?), `git branch` (which branch?).
 
-Committing is a two-step process on purpose:
+### 13. Write pull requests a reviewer can approve without questions
 
-1. `git add` places files in the **staging area**, the list of changes for the next commit (shown in green).
-2. `git commit` saves everything staged as one snapshot.
+Say **what** changed, **why**, and **how you checked it**. A reviewer who doesn't have to ask questions approves faster, and in six months that description will explain the change to someone else.
 
-Staging lets you choose. If you touched three files but only two belong to the task, only those two go in. That is why I stage explicit paths instead of `git add .`, which picks up everything, including generated files and unrelated local edits.
+### Why all this is worth it
 
-After committing, `git status` should report *"nothing to commit, working tree clean"*.
+- **`main` stays stable**: half-finished work never lands there.
+- **Every change gets a second pair of eyes** before users see it.
+- **Every change is explained**, so anyone can see what, who and why.
+- **Every change can be undone** on its own.
 
-### Step 5: push the branch
+## The short version
 
-```bash
-git push -u origin docs/update-readme
-```
-
-`-u` links the local branch to the remote one, so later pushes only need `git push`. Git then confirms: *"Your branch is up to date with 'origin/docs/update-readme'"*.
-
-### Step 6: open the pull request
-
-On GitHub, choose **Compare & pull request** (or run `gh pr create` from the terminal):
-
-- **Base** branch: `main`, where the change should go.
-- **Compare** branch: your branch, where the change comes from.
-- A clear **title**, and a **description** that explains what changed, why, and how it was verified.
-
-A teammate reviews the PR line by line, comments, and merges it into `main` once it is right. Only then is the change officially part of the product.
-
-### One guardrail: check where you are
-
-Teams often have several similar-looking repositories, and Git will happily create a branch, a commit and a PR in the wrong one. Before changing anything, I check:
-
-```bash
-pwd             # which folder am I in?
-git remote -v   # which GitHub repository is this?
-git branch      # which branch am I on?
-```
-
-### Why the workflow is worth it
-
-- **`main` stays stable.** Half-finished work never lands there.
-- **Every change is reviewed.** A second pair of eyes catches problems before users do.
-- **Every change is explained.** Months later, anyone can see what changed, who changed it and why.
-- **Every change can be undone.** A single commit can be reverted without touching the rest.
-
-## Checklist
-
-- Map **which front end talks to which back end**, and which database each back end owns.
-- Read the **status code** first: 4xx points to the request, 5xx to the server.
-- Give every local app its own **port**.
-- In Next.js, **folders are routes**: `page.tsx` makes a page, `[brackets]` are dynamic, `(parentheses)` are invisible.
-- Keep secrets in `.env`, never in Git, and never in a `NEXT_PUBLIC_` variable.
-- `git pull` before branching, one task per branch, stage explicit paths, and describe every PR clearly.
+- Draw the map: **which front end talks to which back end**, and which database each owns.
+- Know **where not to look**.
+- Read the **status code** first: 4xx points at the request, 5xx at the server.
+- **One app, one port.**
+- In Next.js, **folders are pages**: `page.tsx` makes a page, `[brackets]` change, `(brackets)` are invisible.
+- Secrets live in `.env`, **never in Git**, and never in `NEXT_PUBLIC_`.
+- Pull, branch, `git status`, stage by name, and write PRs that answer the reviewer's questions in advance.

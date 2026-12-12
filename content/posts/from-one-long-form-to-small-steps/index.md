@@ -1,251 +1,137 @@
 ---
-title: "From One Long Form to Small Steps: Saving on Every Continue"
+title: "Long Forms People Actually Finish: 12 Rules for Step-by-Step Editors"
 date: 2026-12-09
-lastmod: 2026-12-10
-description: "Redesigning a long editing form into a step-by-step editor that saves each small part on Continue: reusing an existing pattern, sending only what changed, deciding when a new record is created, making ticks mean \"saved\", tracing a save error to the network, and saving in the background so nobody waits."
-tags: ["ux", "forms", "react", "next.js", "testing"]
+lastmod: 2026-12-12
+description: "Expert tips for turning a long, tiring form into small steps people trust: every exit saves, only changes are sent, a tick is a promise, nobody waits for the server, and failures are easy to fix."
+tags: ["ux", "forms", "react", "next.js", "web architecture"]
 ---
 
-## Context
+Long forms are where good products lose people. A page full of fields, one **Save** button at the top, and one forgotten click means an hour of work gone.
 
-After [auditing the form](/posts/auditing-a-self-service-form/) in which institutions publish their programmes, and [fixing what the audit found](/posts/after-the-audit-search-catalogue-fixes/), the form worked correctly. It was still tiring to use. It had four tabs, each one a long page of fields, and a single **Save changes** button at the top. If you forgot that button, your work was lost.
+I recently turned a form like that into a step-by-step editor. It was a form where schools publish their study programmes: four tabs, each one a long page of fields. It became fourteen short parts, and every **Continue** saves. Along the way I collected the rules that matter most. Here they are, so you can skip the mistakes I had to find the hard way.
 
-The reviewer's request was short:
+## 1. Small steps beat one long page
 
-- creating and editing should feel more natural, with **more steps and no long forms**
-- **every click on Next should update the database**
-- it should look and work like the **profile editor**, which already did this well
+People think about one thing at a time: *where are the classes?*, *what does it cost?*, *which documents do I need?* A long page mixes all of that, hides how far you are, and makes it easy to forget Save.
 
-## 1. Reuse the pattern before rebuilding it
+**Try this:** group fields by the question the user is answering, with a handful of fields per part. Give them an overview with progress, a side list of the parts in the current section, and **Previous** / **Continue** at the bottom. On phones, turn the side list into a menu.
 
-The profile editor already had what was asked for:
+## 2. Copy the good screen before you build a new one
 
-- an overview of the sections with progress and ticks
-- one section at a time, with a side list of its parts
-- Previous and Continue buttons at the bottom
-- a menu instead of the side list on phones
+If your app already has a screen that works the way you want, don't rebuild it from scratch. In my case the profile editor already had steps, ticks and a side list.
 
-That code lived inside the profile page. So my first pull request changed **no behaviour at all**. It only moved those pieces into shared components and made the profile page use them. I checked that the profile looked and worked exactly as before, and only then started on the programme editor.
+So my first change did **nothing visible**: it only moved the profile editor's pieces into shared components, and I checked that the profile still looked and worked exactly the same. Only then did I build the new editor on top. Later, a third editor took very little work, because the pieces were already there.
 
-**Lesson:** if the request is "make it like that page", first make that page's parts reusable, in a separate change that changes nothing visible. The second change then only has to use them, and both pages stay alike by construction.
+**Try this:** when someone says "make it like that page", first make that page's parts reusable, in a separate change. Both screens then stay alike by design, not by copy-paste.
 
-## 2. Split long sections into small parts
+## 3. Never lose an edit: every exit must save
 
-Each of the four sections became a few short screens:
+"Save when the user clicks Continue" sounds like one button. It isn't. People leave a screen in many ways: Continue, Previous, the side list, the phone menu, the back arrow in the header, a reload, closing the tab.
 
-| Section | Parts |
-| --- | --- |
-| Essentials | Basics · Where classes take place · Languages · Duration & fees · Course details · Premium listing |
-| Admissions | At a glance · Requirements · Deadlines & intakes · Application documents |
-| Public page | Website & images · Brochure · Contacts · Page content |
-| Review & publish | a checklist and a summary, with a link to the exact part for every gap |
+Every one of these must either **save** or **stop and say why** (for example, "the programme needs a name"). I forgot the back arrow at first, and only my own final check caught it.
 
-Editing an existing programme opens on the overview. A new programme starts directly at Basics.
+**Try this:** before you write the save, list every way out of the screen. Then warn before a reload or closing the tab while there are unsaved edits.
 
-Two details mattered more than expected:
+## 4. Send only what changed
 
-- **Hidden parts stay mounted.** Some parts contain their own editors with unsaved state, such as the list of intakes. They are hidden, not removed, so switching parts never loses anything.
-- **The place is kept in the address** (`?step=admissions&subsection=deadlines`). A reload or a shared link opens the same part. I used `history.replaceState`, not new history entries, so the browser's Back button still leaves the editor instead of stepping through every part.
+Saving the whole record on every click is slow, and it's risky: you might overwrite a field a colleague changed a minute ago. Instead, each part sends **only its own fields**, and only if they changed.
 
-## 3. Save on Continue, but only what changed
-
-"Save on every Next" sounds simple, but saving the whole programme on every click would send everything every time. It would also risk overwriting a field that someone else changed in the meantime. Instead, each part saves **only its own fields**, and only when they changed.
-
-The server already kept any field that is missing from the request, so a part can send a small payload:
+The trick is a snapshot: when a part opens, remember its values. On Continue, compare.
 
 ```ts
-function partPayload(part: string) {
-  switch (part) {
-    case "languages":
-      return { general: { languages, required_german_level, required_english_level } };
-    case "contacts":
-      return { general: { contacts } };
-    // … one case per part
-  }
-}
+if (JSON.stringify(currentValues) === snapshot) return goNext(); // nothing changed, nothing sent
 ```
 
-To know whether a part changed, the editor remembers its payload as JSON when the part is first opened, and compares it on Continue:
+The result: walking through all fourteen parts without editing anything sends **zero** requests. And an edit you type and then undo counts as no change, which is exactly what users expect.
 
-```ts
-const snapshot = JSON.stringify(partPayload(activePart));
-if (snapshot === savedSnapshots[activePart] && !hasRelatedChanges(activePart)) {
-  return true; // nothing changed: no request, just move on
-}
-```
+## 5. Hidden is not gone
 
-Related records, such as intakes, application windows and documents, already had their own diff logic. I split that logic by part, so that "Deadlines" writes only intakes and "Documents" writes only documents.
+When the user moves to another part, **hide** the old one instead of removing it. Some parts hold their own little editors, like a half-filled list of dates, and removing them throws that away.
 
-Then I made sure **every way out of a part** goes through the same save:
+Also keep the user's place in the address, like `?step=admissions&part=deadlines`. A reload or a shared link then opens the same part. Update it with `history.replaceState`, not new history entries, so the browser's Back button still leaves the editor instead of stepping through fourteen parts.
 
-- Continue and Previous
-- the side list and the phone menu
-- the back arrow in the header
+## 6. Decide when the record is born, and say it out loud
 
-If the part is invalid, for example with an empty programme name, the move is blocked and the error is shown. While there are unsaved edits, the browser asks before a reload or closing the tab. An edit that is typed and then undone counts as no change.
+You can't save part five of something that doesn't exist yet. So ask: *what is the minimum the server needs to create it?* Here it was a name, a university and a teaching language.
 
-**Lesson:** "save on Next" really means "never lose an edit, and never send more than the edit". Find every way a user can leave a screen, not only the button you were asked about.
+Until those are filled in, Continue only checks the part. Continuing from the part that completes them creates the programme as a **draft**, and a short hint above the form tells the user exactly that. No surprises.
 
-## 4. When should a new record exist?
+The same question shaped the second editor, for universities. Its logo, photos and address are all saved against its ID, so "Add a university" first asks only for the names and website, then opens the full editor.
 
-A new programme cannot be saved part by part before it exists, and the server needs a name, a university and a teaching language to create one. So:
+**Bonus rule:** if users must create something in the middle of a flow (say, the university is missing from the list), give them a round trip. Save their draft, let them create the missing item, then bring them back with everything restored and the new item already selected.
 
-- Inside Essentials, up to and including **Languages**, Continue only checks the open part. You can move freely between those parts.
-- Continuing **from Languages** creates the programme as a **draft**. The address switches from `/programs/new` to the programme's own edit page.
-- From then on, every Continue saves the open part.
+## 7. A tick is a promise
 
-The hint above the form says exactly this, so the user knows when the draft appears.
+This is the rule I care about most. A green tick tells the user: *this part is saved and done*. If a tick appears while they're still typing, or stays after a failed save, it lies. And once one tick lies, people stop trusting all of them.
 
-## 5. The test that changed data it should not have
-
-To test the whole flow end to end, I created a clearly named test programme. I filled every part with one Continue each, checked everything after a reload, and deleted it afterwards.
-
-While watching the requests, I saw that the "Website & images" part sent `images: []`. I checked the server code to see where that goes. The programme form's **Images** field is not stored on the programme. The server writes it onto the programme's **university**, whose photos are shared by all of that university's programmes. A new programme's form starts with an empty list. So **creating a programme emptied its university's card photos.** It had just happened to the university I tested with.
-
-I checked this in the database with a read-only query. This also showed that the old form had the same problem: it sent the images on every create. I did three things:
-
-1. **Restored the photos.** The original image addresses were still in my earlier work notes, and the image files were still on the server. I confirmed the restore in the database.
-2. **Fixed the form.** It now sends `images` only when they were changed in the Images field. A new programme can no longer empty its university's photos.
-3. **Reported the server side** to the owner in the pull request. A programme save should not be able to change shared university data at all. That fix belongs in the back end, as its own change.
-
-**Lesson:** a field's place in a form does not tell you where it is stored. When an end-to-end test writes to shared data, read back the **related** records too, not only the one you edited.
-
-## 6. A final check as the reviewer would do it
-
-Before handing over, I went through the request point by point as if I were the reviewer, using a request logger in the browser:
-
-- walked all **14 parts** with Continue and back with Previous: **0 requests** when nothing changed
-- an empty name blocks Continue, the side list and the back arrow, and nothing is sent
-- `/programs/new` always starts at Basics and creates nothing before the required facts are there
-- reload, shared links, the phone menu and both footer buttons on a narrow screen
-- the profile editor still works the same with the shared components
-- type check, lint, unit tests and a **production build**
-
-This found two more things, and I fixed both:
-
-- **The back arrow** left without saving.
-- **Review's "Edit" buttons** opened a section at its last part instead of its first.
-
-**Lesson:** test against the original request, not against your own list of what you changed. The reviewer will try the paths you did not think about.
-
-## 7. The same editor for a second kind of record
-
-The reviewer then asked for the university editor to work the same way. Because the step components were already shared, the layout took little work: 4 sections, 9 short parts, the same overview, side list and buttons.
-
-The real question was again **what can exist before the record exists**. A university's logo, photos, address, contacts and certificates are all saved against its ID. So adding a university shows **only its names and website**. Continue creates it, and the full editor opens on the next part.
-
-Universities are often added in the middle of creating a programme, when the right one is missing from the list. That case got a round trip:
-
-- "Add a new university" saves the programme draft in the tab's session storage.
-- The university page shows **Create and go back**.
-- After creating, the programme editor opens again with everything restored and the new university already selected.
-
-**Lesson:** shared components make the second editor cheap. The design work that remains is the record's life cycle: what it needs before it exists, and where the user came from.
-
-## 8. A tick must mean "saved"
-
-Testing both editors by hand showed that a tick could lie. One part ticked as soon as its fields were typed in, before anything was saved. One contact stayed ticked after its Continue had been blocked by an error.
-
-I wrote down the rules, applied them to all three editors (programme, university and profile), and tested each one:
+These are the rules I wrote down and applied to all three editors:
 
 - **Ticks come only from saved data**, never from typing.
-- **Optional parts** tick once Continue was pressed on them and nothing saved there is incomplete.
+- **Optional parts** tick once the user pressed Continue on them and nothing saved there is incomplete.
 - **A section** ticks only when all of its parts do.
-- **A failed Continue removes the part's tick** until a save succeeds, so a tick never sits next to an error.
-- **Messages follow the data.** "Unsaved changes" appears with an edit and disappears when the edit is undone. An error disappears once its cause is removed. No old message follows the user to the next part.
+- **A failed save removes the tick** until a save works.
+- **Messages follow the data.** "Unsaved changes" goes away when the edit is undone, an error goes away when its cause is fixed, and no old message follows the user to the next part.
 
-The profile also stores a "complete" flag on the server, which decides whether the profile can be sent for review. It is now computed from the same saved answers as the ticks, so the two can never disagree.
+If the server also stores a "complete" flag, compute it from the **same** rules, so the screen and the server can never disagree.
 
-**Lesson:** a status mark is a promise. Decide in writing what it promises, then check it at the moments it can break: after an undo, after an error, after a reload.
+**Try this:** test your promises at the moments they break: after an undo, after an error, after a reload.
 
-## 9. "Not saved", and the database was fine
+## 8. Don't make people wait for the server
 
-During the final test, Continue twice showed **"Not saved: An unexpected error occurred"**, and the second try worked. The database dashboard showed no errors at all. The back-end log said *can't reach database server*.
+A slow connection shouldn't freeze the form. The trick is to do the checking first and the saving later:
 
-Before changing any code I measured the path:
+1. **Check the part in the browser, right away**: required fields, date formats, a document without a type.
+2. **If it's fine, open the next part immediately**, and save in the background. The header shows "Saving…", then "Saved."
 
-- Opening a plain network connection to the database host took about **0.1 seconds**.
-- Opening a real database connection through the connection pooler took **1 to 15 seconds**, and even a trivial query sometimes took several seconds.
-- The database client gives up after **5 seconds** by default.
+This is called *optimistic* saving: you tell the user "done" before the server answers. That's a positive promise, and three rules keep it honest:
 
-So the code and the database were both fine. The network path from that computer was slow, and requests that timed out never reached the database, which is why its dashboard stayed green.
+- **Keep saves in order.** Put them in a queue, so a later part never reaches the server before an earlier one.
+- **Make failures loud and easy to fix.** Remove the tick, name the part ("Contacts couldn't be saved"), and offer one click back. Keep the user's edits in the form, so pressing Continue again sends them.
+- **Wait only where it truly matters**: before Publish, before leaving the editor, before closing the tab, and when creating a new record (the next parts need its ID).
 
-The back end got three small changes, each with unit tests:
+One detail bit me: when a save failed, I rolled everything back, including the fact that the user had pressed Continue. So the retry saved fine, but the tick never came back. Roll back the **data**, keep the **confirmation**.
 
-1. **More time to connect** (15 seconds), unless the connection string sets its own value.
-2. **A keep-alive query every 30 seconds**, so the connection is still open when someone presses Continue after a pause.
-3. **Retrying the first connection** at startup instead of crashing.
+## 9. Where a field sits on screen doesn't tell you where it's stored
 
-**Lesson:** a green dashboard only proves that the requests which *arrived* were fine. Measure each step of the path before deciding which side to fix.
+The **Images** field sat right there in the programme form. But the server saved those images on the programme's **university**, whose photos are shared by all its programmes. A brand-new programme sent an empty image list, so **creating a programme wiped its university's photos**.
 
-## 10. Never make the user wait: saving in the background
+I only found this because I tested the whole flow and then looked at the related data, not just the programme I'd edited. The photos were restored, the form now sends images only when someone actually changed them, and the server side was reported to the owner.
 
-The reviewer's follow-up was clear: the user must not wait for a slow connection. So Continue became **optimistic**:
+**Try this:** after any test that writes data, read back the **related** records too.
 
-1. **Check the open part first, at once.** Required fields, empty warnings, a document without a type, dates in the wrong format. Some of these checks used to run inside the save, so I moved them into a separate function that runs before moving on.
-2. **If the part is fine, open the next part immediately.** The save runs in the background, and the header shows "Saving…", then "Saved."
-3. **Run saves one after another**, in the order they were made, so a later part never reaches the server before an earlier one:
+## 10. Measure before you blame
 
-```ts
-const run = (key: string, task: () => Promise<boolean>) => {
-  const result = queue.then(task, task); // start after the previous save, whatever its result
-  queue = result.catch(() => undefined);
-  return result;
-};
-```
+During testing, Continue sometimes said "Not saved: unexpected error", yet the database dashboard was all green. Before touching any code, I timed each hop:
 
-4. **Show the part as saved straight away**, and take it back if the server says no: the tick goes, the message names the part, and a notification offers **Open (part)** to go back. The edits stay in the form, so Continue there sends them again.
-5. **Wait only where it matters.** The back arrow and Publish wait until every save has arrived. Closing the tab while a save is running asks first. Creating a new record still waits, because the next parts need its ID.
+- a plain network connection to the database host: about 0.1 seconds
+- a real database connection through the pooler: 1 to 15 seconds
+- the database client's patience: 5 seconds
 
-Testing this found one more bug. After a failed save, the retry did save the data, but the tick did not come back. When undoing the failed save, I had also undone the record that Continue was pressed on that part. The fix: on failure, roll back the **data**, but keep the **confirmation**.
+So the code was fine and the database was fine. The network path was slow, and the requests that timed out never arrived, which is why the dashboard had nothing to complain about. The back end now waits longer to connect, keeps its connection alive, and retries at startup.
 
-The profile editor sends the whole profile on every save, which raised one more case. If an earlier save fails and a later one succeeds, the later one already contains the earlier edits. So a successful save clears every earlier failure, and only the **last** save in the queue rolls anything back.
+**Try this:** a green dashboard only proves that the requests which *arrived* were fine. Measure the path first.
 
-**Lesson:** optimistic saving is a promise too. Do every check you can before moving on, keep the order of writes, and make a failure visible, named and easy to return to.
+## 11. Test failures without breaking real data
 
-## 11. Testing failures without touching real data
+How do you test "the server is slow" or "the save fails" on a shared database? You don't touch the database. You fake the network at its edge: in a separate browser tab, wrap `fetch` so writes answer after a chosen delay, with success or an error.
 
-Failures are hard to test on a live, shared database. In a separate browser tab I wrapped the browser's `fetch`, so that every write was answered locally, after a chosen delay, with success or with a server error.
+Now you can test slow saves, failed saves and quick double-clicks whenever you want, with zero risk. Afterwards, a read-only query confirms that no real record changed.
 
-With writes slowed to 2 or 3 seconds, I checked in all three editors:
+## 12. Do the last pass as the reviewer
 
-- Continue moves on at once, and the tick appears at once.
-- A failing save removes the tick and names the part, and the retry brings the tick back.
-- Two quick Continues: the second save started **2.0 seconds** after the first, after it had finished.
-- The back arrow stays until the running save is done.
-- A part that fails its checks sends **0 requests**.
+Test against the **original request**, not against your own list of changes. Walk every part, press every button, try a narrow screen, reload, open a shared link. The reviewer will try the paths you didn't think about, so try them first. My last pass found two more bugs, including the back arrow from rule 3.
 
-Afterwards, a read-only database query confirmed that the test records' last-changed times had not moved.
+## The short version
 
-**Lesson:** to test the unhappy path, fake the network at its edge. You get slow and failing servers on demand, with no risk to real data.
-
-## Results
-
-| | |
-| --- | --- |
-| Long tabs replaced | 4 → 14 short parts with an overview, a side list and a phone menu |
-| Second editor | universities: 9 parts, a short "create" mode, and a round trip from the programme editor |
-| Saving | each part on Continue, only the fields that changed, through every way out |
-| Waiting for the server | none: checks run first, saves run in the background, in order |
-| Failed saves | the tick goes, the part is named, one click goes back, the edits are kept |
-| Requests when nothing changed | 0 |
-| Ticks | from saved data only, the same rules in all three editors |
-| Shared code | the profile, programme and university editors use the same step components |
-| Save errors | traced to a slow network path, not the database; the back end now keeps its connection open |
-| Hidden bug found by testing | programme saves could wipe the university's shared photos: restored, fixed in the form, back end reported |
-| Verification | end-to-end test on a draft that was deleted afterwards, a full walk-through with a request logger, and a production build |
-
-## Checklist
-
-- "Make it like that page": **extract that page's parts first**, in a change with no visible difference.
-- Split long forms into **small parts** and keep hidden parts **mounted**, so their unsaved state survives.
-- Save **only the open part**, and only if its payload **differs from a snapshot**.
-- Make **every exit** save or block: Next, Previous, the side list, the menu and the back arrow. Warn before a reload.
-- Create a new record **at the first point it can exist**, and tell the user when that is.
-- Keep the user's **place in the address** with `replaceState`.
-- After an end-to-end test on shared data, **read back related records** too.
-- Do a final pass **against the original request**, as the reviewer would.
-- Let a tick promise **"saved"**, and remove it when a save fails.
-- Before fixing a save error, **measure the path**. A green dashboard only covers requests that arrived.
-- Save **optimistically**: check first, move on at once, keep writes **in order**, and make failures **visible and easy to return to**.
-- Test failures by **faking the network** in the browser, not by breaking shared data.
+- Small parts, an overview, visible progress.
+- Make the good screen reusable before building a new one.
+- Every way out saves or stops with a reason.
+- Send only what changed. Nothing changed, nothing sent.
+- Hide parts instead of removing them, and keep the place in the URL.
+- Know when the record is born, and tell the user.
+- **A tick is a promise**: only from saved data, gone when a save fails.
+- Check first, move on, save in the background, in order.
+- After a test, read back the related data too.
+- Measure the path before blaming the code.
+- Fake the network to test failures.
+- Finish with a pass as the reviewer.

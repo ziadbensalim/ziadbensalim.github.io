@@ -1,208 +1,133 @@
 ---
-title: "Schnell produktiv in einer neuen Codebasis und die erste Änderung sicher ausliefern"
+title: "Deine erste Woche in einer großen Codebasis: erst orientieren, dann sicher ausliefern"
 date: 2026-11-30
-description: "Wie ich mir schnell einen Überblick über eine unbekannte Codebasis verschaffe (Apps, APIs, Statuscodes, Ports, Next.js-Routing, Umgebungsvariablen) und mit welchem Git- und Pull-Request-Workflow ich jede Änderung sicher ausliefere."
-tags: ["git", "github", "Workflow", "next.js", "Webarchitektur"]
+lastmod: 2026-12-12
+description: "Expertentipps für eine neue Codebasis: erst die Karte zeichnen, dann coden, wissen, wo man nicht suchen muss, Statuscodes als Wegweiser nutzen, den Ordnerbaum als Seitenplan lesen, Geheimnisse aus Git heraushalten und eine einfache Git-Routine, die jede Änderung sicher macht."
+tags: ["git", "Workflow", "next.js", "Web-Architektur"]
 ---
 
-## Zwei Dinge zuerst
+In ein Team mit Tausenden von Dateien zu kommen fühlt sich an, als würde man ohne Karte in einer fremden Stadt abgesetzt. Die gute Nachricht: Du musst nicht alles lesen. Du brauchst zwei Dinge: eine **Karte** des Systems und einen **sicheren Weg**, Änderungen zu machen. Das sind die Gewohnheiten, die ich in jeder neuen Codebasis nutze.
 
-Wenn ich an einem neuen Produkt anfange, konzentriere ich mich auf zwei Dinge, bevor ich Code für Funktionen schreibe:
+## Teil 1: Orientieren
 
-1. **Eine Landkarte des Systems**: welche Apps es gibt, wie sie miteinander sprechen und wo welcher Code liegt.
-2. **Den Änderungs-Workflow des Teams**: wie eine Änderung von meinem Rechner in den Hauptbranch gelangt, geprüft und nachvollziehbar.
+### 1. Ein Produkt besteht aus mehreren Apps, also zeichne zuerst die Karte
 
-Mit diesen beiden Grundlagen kann man sich in Tausenden von Dateien zurechtfinden und schon in der ersten Woche sicher beitragen. Diese Anleitung behandelt beides, so wie ich es in der Praxis anwende.
+Was Nutzer als „eine Website“ sehen, sind meistens mehrere getrennte Apps:
 
-## Teil 1: Das System kartieren
+- **Frontends** laufen im Browser: Seiten, Formulare, Knöpfe.
+- **Backends** laufen auf einem Server: Sie melden Leute an, wenden die Regeln an und lesen und schreiben die **Datenbank**.
 
-### Ein Produkt besteht aus mehreren Apps
+Das Frontend fasst die Datenbank nie direkt an. Es schickt eine Anfrage an sein Backend („speichere dieses Formular“), und das Backend antwortet.
 
-Was Nutzer als „eine Website“ sehen, sind meist **mehrere getrennte Anwendungen**, jede in ihrem eigenen Repository:
+**Probier das:** Schreib am ersten Tag auf, **welches Frontend mit welchem Backend spricht und welche Datenbank zu welchem Backend gehört.** Nicht jedes Frontend spricht mit jedem Backend, und genau diese Paare zu kennen macht die Fehlersuche schnell.
 
-- **Frontend-Apps** laufen im Browser: Seiten, Formulare, Buttons. In modernen Stacks werden sie meist in TypeScript mit React geschrieben.
-- **Backend-Apps** (APIs oder Services) laufen auf einem Server. Sie authentifizieren Nutzer, wenden Geschäftsregeln an und lesen oder schreiben die **Datenbank**.
+### 2. Wisse, wo du *nicht* suchen musst
 
-Das Frontend spricht nie direkt mit der Datenbank. Es schickt eine HTTP-**Anfrage** an sein Backend („speichere dieses Formular“, „gib mir mein Profil“), und das Backend schickt eine **Antwort** zurück, meist als **JSON**.
+Angenommen, ein Nutzer klickt auf **Veröffentlichen**, und der Eintrag erscheint nie. Mit der Karte öffne ich genau zwei Stellen: das Frontend, dem die Seite gehört (wurde die Anfrage überhaupt gesendet?), und das Backend dahinter (wurde gespeichert?). Alle anderen Apps sind unschuldig, also verschwende ich dort keine Zeit.
 
-Das Erste, was ich mir in einem neuen Team notiere, sind die Paare: **Welches Frontend spricht mit welchem Backend, und welche Datenbank gehört zu welchem Backend?** Nicht jedes Frontend spricht mit jedem Backend, und genau diese Paare machen die Fehlersuche schnell.
+Zu wissen, wo man nicht suchen muss, spart genauso viel Zeit wie zu wissen, wo man suchen muss.
 
-> **Beispiel zur Eingrenzung.** Ein Nutzer füllt ein Formular aus, klickt auf „Veröffentlichen“, und der Eintrag erscheint nie. Ich öffne genau zwei Stellen: das **Frontend**, zu dem die Seite gehört, um zu prüfen, ob die Anfrage wirklich gesendet wurde, und das **Backend** dahinter, um zu prüfen, ob die Daten gespeichert wurden. Die anderen Apps sind nicht beteiligt, also schaue ich dort nicht nach. Zu wissen, wo man *nicht* suchen muss, spart genauso viel Zeit wie zu wissen, wo man suchen muss.
+### 3. Lass dich vom Statuscode leiten
 
-### Zuerst den Statuscode lesen
+Jede Antwort eines Servers trägt einen dreistelligen Statuscode. Die erste Ziffer sagt dir, auf welcher Seite du suchen musst:
 
-Jede Antwort enthält einen dreistelligen **HTTP-Statuscode**. Die erste Ziffer zeigt, welche Seite man untersuchen sollte:
-
-| Code | Bedeutung | Wo suchen |
+| Code | Bedeutung | Schau dir an |
 | --- | --- | --- |
-| **2xx** (200, 201) | Erfolg | Nichts zu beheben |
-| **3xx** (301, 302) | Weiterleitung | Meist erwartetes Verhalten |
-| **4xx** (400, 401, 403, 404) | Fehlerhafte Anfrage: ungültige Daten, nicht angemeldet, keine Berechtigung, nicht gefunden | Meist auf der Client-Seite |
-| **5xx** (500, 502, 503) | Der Server ist ausgefallen oder nicht erreichbar | Auf der Server-Seite |
+| **2xx** | Hat geklappt | Nichts zu beheben |
+| **3xx** | Weiterleitung | Meistens so gewollt |
+| **4xx** | Fehlerhafte Anfrage: falsche Daten, nicht angemeldet, nicht erlaubt, nicht gefunden | Die Anfrage, meistens das Frontend |
+| **5xx** | Der Server ist ausgefallen oder nicht erreichbar | Den Server |
 
-Ein **500** oder **502** bedeutet, dass das Problem auf dem Server liegt, nicht im Konto des Nutzers. Ein Zurücksetzen des Passworts hilft also nicht. Besonders ein **502** bedeutet oft, dass ein Server den nächsten in der Kette nicht erreichen konnte.
+Zwei Tipps aus der Praxis: Bei einem **500** hilft es nichts, das Passwort des Nutzers zurückzusetzen, denn das Problem liegt nicht an seinem Konto. Und ein **502** heißt oft, dass ein Server den nächsten in der Kette nicht erreicht hat.
 
-### localhost und Ports
+### 4. Eine App, ein Port
 
-Während der Entwicklung läuft jede App auf dem eigenen Rechner und wird unter einer Adresse wie dieser geöffnet:
+Beim Entwickeln laufen Apps auf deinem eigenen Rechner, unter Adressen wie `http://localhost:3000`. **localhost** heißt „dieser Computer“ (deshalb nützt ein localhost-Link niemand anderem), und **3000** ist der **Port**. Stell dir den Computer als Haus vor und den Port als Wohnungsnummer.
 
-```
-http://localhost:3000
-```
+Zwei Apps können nicht in derselben Wohnung wohnen. Wenn dein Team mehrere Frontends nebeneinander laufen lässt, gib jedem einen **festen Port** im Startskript, etwa `next dev -p 3001`, damit sie sich nie in die Quere kommen.
 
-- **localhost** bedeutet „dieser Computer“. Die Anfrage verlässt den Rechner nie, deshalb nützt ein `localhost`-Link niemand anderem.
-- **3000** ist der **Port**. Stellen Sie sich den Computer als Gebäude vor und den Port als Wohnungsnummer. Jede laufende App braucht ihre eigene.
+### 5. In Next.js ist der Ordnerbaum der Seitenplan
 
-Zwei Apps können nicht gleichzeitig auf demselben Port lauschen. Wenn ein Team regelmäßig mehrere Frontends nebeneinander startet, gebe ich jedem einen **festen Port** in seiner `package.json`, damit sie nie kollidieren:
+Mit dem App Router von Next.js *sind* die Ordner die Seiten. Lern vier Regeln, und du findest jede Seite in Sekunden:
 
-```json
-"scripts": {
-  "dev": "next dev -p 3001",
-  "start": "next start -p 3001"
-}
-```
+- Ein Ordner wird **nur dann** zu einer Seite, wenn er eine `page.tsx` enthält.
+- Ein Ordner in **eckigen Klammern**, etwa `[id]`, ist ein Teil der URL, der sich ändert. Eine Datei bedient Tausende Seiten.
+- Ein Ordner in **runden Klammern**, etwa `(home)`, ordnet Dateien, taucht aber nicht in der URL auf.
+- **`layout.tsx`** umschließt jede Seite darunter, für gemeinsame Teile wie den Kopfbereich.
 
-### In Next.js sind Ordner Routen
+Die Seite `/shop/products/42` liegt also in `app/shop/products/[id]/page.tsx`. Lies die URL wie einen Pfad.
 
-Mit dem **App Router** von Next.js *ist* die Ordnerstruktur die Liste der Seiten. Wer die Regeln kennt, findet jede Seite in Sekunden:
+### 6. Lern die Stadtviertel kennen
 
-- Alles unter `app/` kann zu einer URL werden.
-- Ein Ordner wird **nur dann** zu einer Seite, wenn er eine Datei `page.tsx` enthält.
-- Die Ordnernamen, verbunden mit `/`, ergeben den Pfad.
+Außerhalb der Seiten folgen die meisten React-Projekte demselben Muster:
 
-```
-src/app/page.tsx                    →  /
-src/app/about/page.tsx              →  /about
-src/app/blog/page.tsx               →  /blog
-src/app/blog/[slug]/page.tsx        →  /blog/irgendetwas
-```
+- **`components/ui/`**: kleine Bausteine wie Knöpfe, Eingabefelder und Dialoge.
+- **`lib/`**: Helfer ohne Oberfläche, etwa für Datumswerte, Rollen und Rechte, und der Code, der die API aufruft.
+- **`modules/`** oder **`features/`**: größere Logikblöcke, ein Ordner pro Funktion.
 
-- **`[slug]`** ist ein **dynamisches Segment**: Die Seite bekommt den Wert aus der URL (`/blog/mein-beitrag` ergibt `slug = "mein-beitrag"`), sodass eine Datei Tausende von Seiten bedient.
-- Ein Ordner in **runden Klammern**, wie `(home)`, ist eine **Route Group**: Er ordnet Dateien, erscheint aber nicht in der URL. `src/app/(home)/pricing/page.tsx` ist einfach `/pricing`.
-- **`layout.tsx`** umschließt alle Seiten darunter, für gemeinsame Teile wie Kopf- und Fußzeile.
+Ein Knopf sieht überall falsch aus? `components/ui/`. Eine Rechteregel stimmt nicht? `lib/`. Eine Funktion spinnt? Ihr Modul.
 
-Die Seite unter `/shop/products/42` liegt also in etwa in `src/app/shop/products/[id]/page.tsx`, mit `id = "42"`.
+### 7. Einstellungen stehen in Umgebungsvariablen, und Geheimnisse reisen nie mit
 
-### Wo der restliche Code liegt
+Serveradressen und Schlüssel stehen nicht im Code. Sie stehen in einer `.env`-Datei auf jedem Rechner, damit derselbe Code auf deinem Laptop und in der Produktion mit unterschiedlichen Werten läuft.
 
-Außerhalb von `app/` folgen die meisten React-Codebasen demselben Muster:
+Zwei Regeln, die ich nie breche:
 
-- **`components/`**: wiederverwendbare Teile der Oberfläche. `components/ui/` enthält die kleinen Bausteine: Buttons, Eingabefelder, Dialoge.
-- **`lib/`**: Hilfscode ohne Oberfläche: Datumsfunktionen, Rollen und Berechtigungen, API-Clients und Konfiguration.
-- **`modules/`** oder **`features/`**: größere Logikblöcke, nach Funktion gruppiert, etwa Zahlungen oder Benachrichtigungen.
+- **Geheimnisse kommen nie in Git.** Jeder mit Zugriff auf das Repository könnte sie lesen.
+- In Next.js wird alles, was mit **`NEXT_PUBLIC_`** beginnt, an den Browser geschickt. Pack dort **nie** ein Geheimnis hinein.
 
-Wenn ein Button überall falsch aussieht, gehe ich zu `components/ui/`. Wenn eine Berechtigungsregel falsch ist, zu `lib/`. Wenn sich eine Funktion seltsam verhält, in ihr Modul.
+## Teil 2: Sicher ausliefern
 
-### Konfiguration gehört in Umgebungsvariablen
-
-Server-Adressen, API-Schlüssel und andere Einstellungen stehen nicht fest im Code. Sie liegen in einer `.env`-Datei auf jedem Rechner und Server, und der Code liest sie über ihren Namen (`process.env.SOMETHING`). So läuft derselbe Code auf einem Laptop, einem Staging-Server und in Produktion, jeweils mit eigenen Werten.
-
-Zwei Regeln breche ich nie:
-
-- **Geheimnisse gehören nie in Git.** Jeder mit Zugriff auf das Repository könnte sie lesen.
-- In Next.js wird jede Variable, die mit **`NEXT_PUBLIC_`** beginnt, an den Browser geschickt. Sie darf also nie ein Geheimnis enthalten.
-
-## Teil 2: Eine Änderung mit dem Git-Workflow ausliefern
-
-Jede Änderung, vom Tippfehler bis zur großen Funktion, nimmt denselben Weg. Hier ist er, mit einer kleinen Dokumentationsänderung als Beispiel.
-
-### Die Begriffe
-
-- **Repository (Repo)**: ein Projektordner, dessen gesamte Geschichte von Git verfolgt wird.
-- **Lokal vs. remote**: die Kopie auf dem eigenen Rechner vs. die gemeinsame Kopie auf GitHub, standardmäßig `origin` genannt.
-- **Branch**: eine isolierte Arbeitslinie. `main` ist die offizielle Version; jede Änderung entsteht auf einem eigenen Branch.
-- **Commit**: ein gespeicherter Schnappschuss von Änderungen, mit einer erklärenden Nachricht.
-- **Push**: die eigenen Commits zu GitHub schicken.
-- **Pull Request (PR)**: die Bitte, den eigenen Branch zu prüfen und in `main` zu übernehmen.
-
-### Schritt 1: mit einem aktuellen main beginnen
+Jede Änderung, vom Tippfehler bis zur großen Funktion, sollte denselben Weg gehen. Hier ist die ganze Routine:
 
 ```bash
-git checkout main
-git pull
+git checkout main && git pull          # mit der neuesten Version starten
+git checkout -b fix/kurzer-klarer-name # eine Aufgabe, ein Branch
+git status                             # was sieht Git?
+git add pfad/zur/datei                 # genau das vormerken, was du meinst
+git commit -m "fix: was und warum"
+git push -u origin fix/kurzer-klarer-name
 ```
 
-Der eigene Rechner aktualisiert sich nicht von selbst. Wer von einem veralteten `main` abzweigt, baut seine Arbeit auf einer alten Version des Projekts auf und riskiert später Konflikte. **Immer erst pullen, dann branchen.**
+Und die Gewohnheiten, die sie funktionieren lassen:
 
-### Schritt 2: einen Branch mit klarem Namen erstellen
+### 8. Erst pullen, dann branchen
 
-```bash
-git checkout -b docs/update-readme
-```
+Dein Rechner aktualisiert sich nicht von selbst. Wenn du von einem alten `main` abzweigst, baust du auf einer alten Version des Projekts und lädst dir später Konflikte ein.
 
-`-b` erstellt den Branch und wechselt zu ihm. Ein Präfix zeigt den Reviewern, welche Art von Änderung sie erwartet:
+### 9. Eine Aufgabe, ein Branch, ein Name, der sagt, was es ist
 
-- `docs/` für Dokumentation
-- `feat/` für eine neue Funktion
-- `fix/` für eine Fehlerbehebung
-- `chore/` für Wartung, etwa Abhängigkeits-Updates oder Konfiguration
+Beginne Branch-Namen mit der Art der Änderung: `feat/` für eine Funktion, `fix/` für einen Fehler, `docs/` für Dokumentation, `chore/` für Wartung. Reviewer wissen dann schon vor dem Öffnen, was sie erwartet.
 
-Ein neuer Branch ist zunächst eine exakte Kopie von `main`. Er weicht erst ab, wenn man auf ihm etwas committet.
+### 10. Mach `git status` zum Reflex
 
-### Schritt 3: ändern und prüfen, was Git sieht
+Führ es vor und nach jedem Schritt aus. Es kostet nichts und verhindert die meisten Fehler.
 
-```bash
-git status
-```
+### 11. Merk Dateien mit Namen vor, nicht mit `git add .`
 
-Geänderte Dateien erscheinen in Rot: geändert, aber noch nicht für den nächsten Commit ausgewählt. Ich führe `git status` vor und nach jedem Schritt aus. Es kostet nichts und verhindert die meisten Fehler.
+Den Vormerkbereich gibt es, damit du auswählen kannst. `git add .` schnappt sich alles, auch erzeugte Dateien und die fremde Änderung, die du vergessen hast. Nenne die Dateien, die zur Aufgabe gehören.
 
-### Schritt 4: genau das vormerken, was gemeint ist, dann committen
+### 12. Prüf, wo du bist, bevor du etwas änderst
 
-```bash
-git add README.md
-git commit -m "docs: update README"
-```
+Teams haben oft mehrere Repositories, die gleich aussehen, und Git lässt dich gern ins falsche committen. Bevor du anfängst: `pwd` (welcher Ordner?), `git remote -v` (welches Repository?), `git branch` (welcher Branch?).
 
-Committen läuft absichtlich in zwei Schritten:
+### 13. Schreib Pull Requests, die ein Reviewer ohne Rückfragen freigeben kann
 
-1. `git add` legt Dateien in die **Staging Area**, die Liste der Änderungen für den nächsten Commit (in Grün angezeigt).
-2. `git commit` speichert alles Vorgemerkte als einen Schnappschuss.
+Sag, **was** sich geändert hat, **warum** und **wie du es geprüft hast**. Ein Reviewer, der nichts nachfragen muss, gibt schneller frei, und in sechs Monaten erklärt diese Beschreibung die Änderung jemand anderem.
 
-So kann man auswählen. Wenn man drei Dateien angefasst hat, aber nur zwei zur Aufgabe gehören, kommen nur diese beiden hinein. Deshalb merke ich explizite Pfade vor statt `git add .`, das alles mitnimmt, auch generierte Dateien und fremde lokale Änderungen.
+### Warum sich das alles lohnt
 
-Nach dem Commit sollte `git status` *„nothing to commit, working tree clean“* melden.
+- **`main` bleibt stabil**: Halbfertiges landet nie dort.
+- **Jede Änderung sieht ein zweites Paar Augen**, bevor Nutzer sie sehen.
+- **Jede Änderung ist erklärt**: Jeder kann sehen, was, wer und warum.
+- **Jede Änderung lässt sich einzeln rückgängig machen.**
 
-### Schritt 5: den Branch pushen
+## Die Kurzfassung
 
-```bash
-git push -u origin docs/update-readme
-```
-
-`-u` verknüpft den lokalen Branch mit dem auf GitHub, sodass spätere Pushes nur noch `git push` brauchen. Git bestätigt dann: *„Your branch is up to date with 'origin/docs/update-readme'“*.
-
-### Schritt 6: den Pull Request öffnen
-
-Auf GitHub wählt man **Compare & pull request** (oder im Terminal `gh pr create`):
-
-- **Base**-Branch: `main`, wohin die Änderung soll.
-- **Compare**-Branch: der eigene Branch, woher die Änderung kommt.
-- Ein klarer **Titel** und eine **Beschreibung**, die erklärt, was sich geändert hat, warum und wie es geprüft wurde.
-
-Ein Teammitglied prüft den PR Zeile für Zeile, kommentiert und merged ihn in `main`, sobald alles stimmt. Erst dann ist die Änderung offiziell Teil des Produkts.
-
-### Eine Schutzmaßnahme: prüfen, wo man ist
-
-Teams haben oft mehrere ähnlich aussehende Repositories, und Git erstellt bereitwillig Branch, Commit und PR im falschen. Bevor ich etwas ändere, prüfe ich:
-
-```bash
-pwd             # in welchem Ordner bin ich?
-git remote -v   # welches GitHub-Repository ist das?
-git branch      # auf welchem Branch bin ich?
-```
-
-### Warum sich der Workflow lohnt
-
-- **`main` bleibt stabil.** Halbfertige Arbeit landet dort nie.
-- **Jede Änderung wird geprüft.** Ein zweites Paar Augen findet Probleme, bevor die Nutzer sie finden.
-- **Jede Änderung ist erklärt.** Monate später kann jeder sehen, was sich geändert hat, wer es geändert hat und warum.
-- **Jede Änderung lässt sich rückgängig machen.** Ein einzelner Commit kann zurückgenommen werden, ohne den Rest anzufassen.
-
-## Checkliste
-
-- Festhalten, **welches Frontend mit welchem Backend spricht** und welche Datenbank zu welchem Backend gehört.
-- Zuerst den **Statuscode** lesen: 4xx weist auf die Anfrage hin, 5xx auf den Server.
-- Jeder lokalen App einen eigenen **Port** geben.
-- In Next.js sind **Ordner Routen**: `page.tsx` macht eine Seite, `[eckige Klammern]` sind dynamisch, `(runde Klammern)` sind unsichtbar.
-- Geheimnisse in `.env` aufbewahren, nie in Git und nie in einer `NEXT_PUBLIC_`-Variable.
-- Vor dem Branchen `git pull`, eine Aufgabe pro Branch, explizite Pfade vormerken und jeden PR klar beschreiben.
+- Zeichne die Karte: **welches Frontend mit welchem Backend spricht** und welche Datenbank zu welchem gehört.
+- Wisse, **wo du nicht suchen musst**.
+- Lies zuerst den **Statuscode**: 4xx zeigt auf die Anfrage, 5xx auf den Server.
+- **Eine App, ein Port.**
+- In Next.js sind **Ordner Seiten**: `page.tsx` macht eine Seite, `[eckige Klammern]` ändern sich, `(runde Klammern)` sind unsichtbar.
+- Geheimnisse stehen in `.env`, **nie in Git** und nie in `NEXT_PUBLIC_`.
+- Pullen, branchen, `git status`, Dateien mit Namen vormerken, und Pull Requests schreiben, die die Fragen des Reviewers vorab beantworten.
