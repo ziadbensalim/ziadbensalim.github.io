@@ -1,107 +1,103 @@
 ---
 title: "Inhalte, denen man vertrauen kann: 11 Regeln für das Befüllen eines Katalogs"
 date: 2026-12-14
-description: "Expertentipps für echte Inhalte in einem Live-Katalog: klären, was „fertig“ heißt, von der offiziellen Seite übernehmen, schreiben, was der Leser tun muss, Original und Übersetzungen zusammen ändern, Gespeichertes nachlesen und das Werkzeug reparieren, wenn es sich wehrt."
+description: "Expertentipps für echte Inhalte in einem Live-Katalog: klären, was „fertig“ heißt, ein Häkchen ist kein Beweis, von der offiziellen Seite übernehmen, schreiben, was der Leser tun muss, Text und Übersetzungen zusammen ändern, Gespeichertes nachlesen und das Werkzeug reparieren, wenn es sich wehrt."
 tags: ["Inhalte", "Datenqualität", "Übersetzung", "Testen", "Web-Architektur"]
 ---
 
-„Füg ein paar Einträge hinzu und sorg dafür, dass alles vollständig ist.“ Klingt nach einem Nachmittag Tipparbeit. Ist es aber nicht.
+Einen Katalog befüllen klingt nach Tipparbeit. Ist es aber nicht. Menschen planen ihr Jahr nach den Daten, die du einträgst: wann sie Unterlagen schicken, welchen Test sie buchen, wann sie reisen. Ein falsches Datum, und jemand verpasst eine Frist.
 
-Meine Aufgabe war, Studienkollegs in einen Studienkatalog einzutragen. Jedes Kolleg bekam seine Zulassungsregeln, Fristen, Unterlagen, Kontakte und ein paar Seiten nützlichen Text, in vier Sprachen, auf einer Live-Datenbank, die das ganze Team nutzt. Hier sind die Regeln, die ich jedem mitgeben würde, der einen Katalog mit Inhalten füllt, nach denen Menschen handeln.
+Hier sind die Regeln, nach denen ich arbeite, wenn ich Inhalte eintrage, nach denen Menschen handeln, und die Fallen, auf die du achten solltest. Die Beispiele stammen aus dem Eintragen von Studienkollegs in einen Studienkatalog in vier Sprachen.
 
-## 1. Vorher klären, was „fertig“ heißt
+## 1. Kläre vorher, was „fertig“ heißt
 
-In der Aufgabe stand: *Sorg dafür, dass alle unsere Studiengänge und Hochschulen vollständig sind.* „Alle“ waren am Ende etwa 2.600 Einträge. Ich hatte schon einen Massenimport geplant, als der Verantwortliche klarstellte: nur die Studienkollegs, 23 Stück.
+„Sorg dafür, dass alles vollständig ist“ kann zwanzig Einträge bedeuten oder zweitausend. Wenn du rätst, machst du entweder zu wenig oder verschwendest Tage mit Arbeit, um die niemand gebeten hat.
 
-Eine Frage am Anfang hätte einen Tag Planung gespart.
+**Beispiel:** „Alle Studiengänge“ sah nach etwa 2.600 Einträgen aus. Gemeint waren nur die 23 Studienkollegs. Ein Massenimport war da schon geplant.
 
-**Probier das:** Wenn eine Aufgabe „alle“ sagt, frag, welche Liste gemeint ist und wie viele Einträge das sind. Schreib die Antwort ins Ticket.
+**Probier das:** Wenn eine Aufgabe „alle“ sagt, frag, *welche Liste* und *wie viele*. Schreib die Antwort ins Ticket, damit sich niemand daran erinnern muss.
 
-## 2. Ein grünes Häkchen zeigt nur, dass die Felder ausgefüllt sind
+## 2. Ein Häkchen ist kein Beweis
 
-Der Katalog zeigt eine Bewertung wie „3 von 4 Abschnitten vollständig“. Auf 4/4 zu kommen war leicht. Die eigentliche Frage war, ob die Angaben dahinter *stimmen*.
+Viele Werkzeuge zeigen eine Bewertung wie „3 von 4 Abschnitten vollständig“. Die prüft nur, ob Felder **ausgefüllt** sind. Ob sie **stimmen**, kann sie nicht wissen.
 
-Als ich jedes Kolleg mit seiner eigenen Website verglich, fand ich ein Startdatum, das eine Woche daneben lag, Kollegs mit nur einem Winterbeginn, die auch im Sommer aufnehmen, und fehlende Kontakte. Alle diese Einträge hatten ihre Häkchen schon.
+**Beispiel:** Einträge mit perfektem 4/4 hatten trotzdem ein Startdatum, das eine Woche daneben lag, ein Kolleg mit nur einem Winterbeginn (es nimmt auch im Sommer auf) und fehlende Kontakte.
 
-**Probier das:** Sieh die Bewertung als Liste dessen, was du prüfen musst, nicht als Beweis. Vergleiche bei jedem Eintrag Daten, Semesterstarts und Kontakte mit der offiziellen Quelle.
+**Probier das:** Sieh die Bewertung als deine To-do-Liste, nicht als Ziellinie. Prüf bei jedem Eintrag Daten, Semesterbeginn und Kontakte gegen die Quelle.
 
-## 3. Von der offiziellen Seite übernehmen, nicht aus einer Zusammenfassung
+## 3. Übernimm von der offiziellen Seite, nicht aus einer Zusammenfassung
 
-Vergleichsportale, Foren und alte PDFs übernehmen die Fehler voneinander. Nur die eigene Seite des Kollegs ändert sich, wenn sich die Regeln ändern.
+Vergleichsportale, Foren und alte PDFs schreiben voneinander ab, mitsamt den Fehlern. Nur die eigene Seite der Einrichtung ändert sich, wenn sich ihre Regeln ändern.
 
-**Probier das:** Heb dir zu jeder Angabe den Link auf, aus dem sie stammt. Widersprechen sich zwei Quellen, gewinnt die offizielle, und auf dieser Seite gewinnt das neueste Datum.
+**Probier das:** Heb zu jeder Angabe, die du einträgst, den Link auf. Wenn sich zwei Quellen widersprechen, gewinnt die offizielle, und auf dieser Seite das neueste Datum.
 
-## 4. Schreib, was der Leser haben oder tun muss, nichts darüber, wie ihr intern arbeitet
+## 4. Schreib, was der Leser haben oder tun muss, nie, wie deine Seite arbeitet
 
-Man übernimmt öffentlichen Text leicht so, wie er in der Quelle steht. Aber die Quelle wurde für einen anderen Leser geschrieben. Eine FAQ-Antwort von mir sagte Studierenden, sie sollen dem Kolleg mit ihrer Bewerbungsnummer schreiben. Das stimmte, aber auf unserer Seite schickte es sie am Dienst vorbei, wegen dem sie gekommen waren.
+Der Text in der Quelle wurde für einen anderen Leser geschrieben. Übernimmst du ihn unverändert, schickst du deine Nutzer vielleicht an dir vorbei oder zeigst, wie dein Dienst hinter den Kulissen arbeitet. Beides gehört nicht auf eine öffentliche Seite.
 
-Die Regel, der ich jetzt folge: **Schreib, was der Leser haben oder tun muss** (Unterlagen, Niveaus, Tests, Fristen, Kosten). **Nie, wie unsere Seite es abwickelt.** „Sag uns bis 30. September Bescheid“ statt „Schreib diesem Büro mit deiner Aktennummer“.
+**Beispiel:** Eine FAQ-Antwort sagte: „Schreib dem Kolleg mit deiner Bewerbungsnummer.“ Das stimmte, aber auf einer Seite, deren Aufgabe genau dieser Schritt für die Studierenden ist, schickte sie sie woandershin. Daraus wurde: „Sag uns bis 30. September Bescheid.“
 
-**Probier das:** Durchsuche vor dem Veröffentlichen jede Seite nach Wörtern wie *hochladen*, *Portal*, *direkt bewerben*, *schreib dem Büro*. Jeder Treffer ist entweder eine Angabe, die der Leser braucht, oder eine Beschreibung, wie jemandes Ablauf funktioniert. Das Erste bleibt, das Zweite schreibst du um.
+**Probier das:** Öffentlicher Text sagt, was der Leser **haben** oder **tun** muss: Unterlagen, Niveaus, Tests, Fristen, Kosten. Durchsuche deine Seiten vor dem Veröffentlichen nach Wörtern wie *hochladen*, *Portal*, *direkt bewerben*, *schreib dem Büro*. Die Fakten bleiben, den Ablauf schreibst du um.
 
-## 5. Original und Übersetzungen zusammen ändern
+## 5. Ändere Text und Übersetzungen zusammen
 
-Die Übersetzungen der Seite werden über den **genauen englischen Satz** gefunden. Ändere ein Wort im Englischen, und die deutsche, spanische und arabische Seite zeigen still wieder Englisch. Kein Fehler, keine Warnung.
+Viele Seiten finden eine Übersetzung, indem sie den **genauen Originalsatz** nachschlagen. Ändere ein Wort im Original, und die anderen Sprachen zeigen still wieder das Original. Kein Fehler, keine Warnung.
 
-**Probier das:** Wenn du einen Ausgangstext änderst, änderst du seine Übersetzungen in derselben Arbeit mit, und prüfst danach eine Seite pro Sprache.
+**Probier das:** Behandle eine Textänderung und die Änderung ihrer Übersetzungen als eine Arbeit, und öffne danach eine Seite pro Sprache. Wenn du das System selbst entwirfst, gib jedem Text einen festen Namen (einen *Schlüssel*), statt den Satz selbst als Schlüssel zu nehmen. Dann macht ein korrigierter Tippfehler die Übersetzungen nicht kaputt.
 
-## 6. Jede Seite in jeder Sprache nach Resten durchsuchen
+## 6. Prüf jede Seite in jeder Sprache, mit einem Skript
 
-Als die Inhalte drin waren, habe ich alle 92 Seiten geladen (23 Kollegs × 4 Sprachen) und jeden Kontakttitel aufgelistet, der noch auf Englisch war. Es waren 21, ein paar davon hatte ich selbst geschrieben.
+Durch ein paar Stichproben zu klicken fühlt sich gründlich an, aber die Fehler verstecken sich in den Seiten, die du nicht geöffnet hast.
 
-Durch Herumklicken findest du die nicht. Ein Skript, das jede Seite öffnet und den sichtbaren Text mit einer Liste vergleicht, findet sie in Minuten.
+**Beispiel:** Ein kurzes Skript öffnete alle 92 Seiten (23 Kollegs × 4 Sprachen) und listete jeden Kontakttitel auf, der noch auf Englisch war. Es fand 21, einige davon frisch geschrieben.
 
-**Probier das:** Prüf jede Seite, nicht drei Stichproben. Was du nicht angesehen hast, ist genau das, was noch falsch ist.
+**Probier das:** Lass ein Skript jede Seite öffnen und den sichtbaren Text mit einer Liste von Wörtern vergleichen, die dort nicht stehen sollten. Das dauert Minuten und findet, was deine Augen überspringen.
 
-## 7. Lies nach, was du gespeichert hast
+## 7. Lies nach, was gespeichert ist, nicht was du siehst
 
-Zweimal sah der Bildschirm richtig aus, die gespeicherten Daten aber nicht:
+Der Bildschirm zeigt, was der Editor **glaubt**, zu haben. Die Datenbank (wo die Daten wirklich liegen) ist das, was Besucher bekommen. Das kann sich unterscheiden.
 
-- Der Editor hängte seinen Platzhaltertext („Add details for this section.“) an das an, was ich eingefügt hatte.
-- Ein Einfügen in ein Textfeld mit Formatierung setzte den neuen Text *neben* den alten, statt ihn zu ersetzen.
+**Beispiel:** Ein Editor hängte seinen eigenen Platzhaltertext „Add details for this section.“ an eingefügten Inhalt an. Ein anderes Mal setzte das Einfügen in ein Textfeld den neuen Text *neben* den alten, statt ihn zu ersetzen. Beides sah auf dem Bildschirm gut aus.
 
-Beides sah auf den ersten Blick gut aus. Beides war offensichtlich, als ich den gespeicherten Datensatz las.
+**Probier das:** Lies nach jedem Speichern den gespeicherten Datensatz (nur lesen, nie schreiben) und vergleich ihn mit dem, was du eintragen wolltest. „Gespeichert“ auf dem Bildschirm ist nicht das Ende der Prüfung.
 
-**Probier das:** Lies nach jedem Speichern den Datensatz aus der Datenbank (nur lesend) und vergleiche ihn mit dem, was du eintragen wolltest. Hör nicht bei „Gespeichert“ auf.
+## 8. Kleine Stücke, jedes geprüft, dann das nächste
 
-## 8. Ein Stück nach dem anderen, geprüft, dann das nächste
+Auf einer Live-Datenbank, die das ganze Team nutzt, gibt es kein „alles rückgängig“. Ein großer Stapel, der schiefgeht, ist ein großes Durcheinander, in dem man den Fehler schwer findet.
 
-Auf einer gemeinsamen Live-Datenbank gibt es kein „alles rückgängig“. Also habe ich in kleinen Stücken gearbeitet: ein Kolleg oder eine Korrektur, speichern, nachlesen, berichten, dann vor dem nächsten fragen. Es fühlte sich langsam an, aber nichts, was ich kaputt gemacht hätte, war je größer als ein Stück.
-
-**Probier das:** Mach deine Stücke so klein, dass du jedes vollständig prüfen kannst. Lösch auf gemeinsamen Daten nie etwas, ohne vorher zu fragen.
+**Probier das:** Arbeite in Stücken, die klein genug sind, um sie ganz zu prüfen: ein Eintrag oder eine Korrektur. Speichern, nachlesen, notieren, dann das nächste. Und lösch auf gemeinsamen Daten nie etwas, ohne vorher zu fragen.
 
 ## 9. Wenn das Werkzeug sich wehrt, reparier das Werkzeug
 
-Mittendrin schlug das Speichern von Seiteninhalten mit „request validation failed“ fehl. Ich hätte einen Umweg finden können, anders tippen oder den Abschnitt weglassen. Stattdessen habe ich mir angesehen, was der Editor schickte: Er gab neuen Abschnitten vorläufige IDs und Abschnittstypen, die der Server nicht annahm.
+Wenn das Speichern immer wieder scheitert, ist ein Umweg verlockend: anders tippen, den Abschnitt weglassen. Aber die nächste Person läuft gegen dieselbe Wand.
 
-Eine kleine Korrektur am Editor half allen, die ihn nach mir benutzen, nicht nur meinen Einträgen.
+**Beispiel:** Das Speichern von Seiteninhalten scheiterte mit „request validation failed“. Der Editor schickte vorläufige IDs und Abschnittsnamen, die der Server nicht annahm. Eine kleine Korrektur im Editor löste es für alle, nicht nur für einen Eintrag.
 
-**Probier das:** Wenn derselbe Fehler bei der Dateneingabe wiederkommt, hör auf zu tippen und lies die Anfrage. Oft steckt der Fehler im Werkzeug, und ihn zu beheben gehört zur Aufgabe.
+**Probier das:** Wenn derselbe Fehler wiederkommt, hör auf zu tippen und sieh dir an, was das Werkzeug wirklich schickt (der Netzwerk-Tab deines Browsers zeigt es). Oft steckt der Fehler im Werkzeug, und ihn zu beheben gehört zur Aufgabe.
 
 ## 10. Teste deinen Scraper mit echten Seiten von heute
 
-Ich wollte einige Felder aus einer öffentlichen Studiengangs-Datenbank füllen. Der Importer meldete **null** Ergebnisse, ohne Fehler, weil die Seite ihr HTML leicht geändert hatte (ein zusätzlicher Container und Kommentarzeichen). Nach dieser Korrektur machte der Importer noch Fehler:
+Ein *Scraper* ist ein Skript, das Daten von einer fremden Website liest. Websites ändern ihren Aufbau, ohne dir Bescheid zu sagen, und ein Scraper stürzt dabei nicht ab. Er findet einfach still nichts mehr.
 
-- Bei einer abgelaufenen Frist wurde das Datum „verlängert bis“ als echte Frist gelesen.
-- Hochschulweite Fristen gaben Studiengängen, die nur im Winter starten, einen Sommerbeginn.
+**Beispiel:** Ein Importer lieferte **null** Studiengänge ohne jeden Fehler, weil die Seite um jeden Titel einen zusätzlichen Container gelegt hatte. Auch nach dieser Korrektur las er bei einer abgelaufenen Frist das Datum „verlängert bis“ als echte Frist und gab Studiengängen, die nur im Winter starten, einen Sommerbeginn.
 
-**Probier das:** Speichere ein paar echte Seiten als Testdateien und schreib Tests, was jede davon ergeben soll. Ändert sich die Seite, sagt dir ein fehlschlagender Test Bescheid, statt einer stillen Null.
+**Probier das:** Speichere ein paar echte Seiten als Testdateien und schreib auf, was jede davon ergeben soll. Ändert sich die Seite, warnt dich ein fehlschlagender Test, statt einer stillen Null.
 
-## 11. Hinterlass eine kurze Spur, was sich geändert hat und warum
+## 11. Hinterlass eine Spur: was sich geändert hat und warum
 
-Am Ende fragt jemand: *Hast du nur auf Weiter geklickt, bis alles 4/4 war, oder hast du Inhalte geändert?* Ich konnte genau antworten: Drei Kollegs wurden geändert, hier ist was und warum, die anderen zwanzig stimmten schon.
+Früher oder später fragt jemand: „Hast du wirklich Inhalte geändert oder nur geklickt, bis alles vollständig war?“ Eine gute Antwort ist eine Tabelle, kein „ich glaube schon“.
 
-**Probier das:** Führ zu jedem Stück eine laufende Notiz: was du geändert hast, die Quelle, wie du es geprüft hast. So wird aus „ich glaube schon“ eine Tabelle.
+**Probier das:** Führ zu jedem Stück eine kurze Notiz: was du geändert hast, woher es kommt, wie du es geprüft hast. Das kostet eine Minute und macht jede spätere Frage leicht.
 
 ## Kurz gesagt
 
 - Frag, was „alle“ heißt, bevor du anfängst.
-- Ein Häkchen heißt „ausgefüllt“, nicht „richtig“. Prüf gegen die Quelle.
+- Ein Häkchen heißt „ausgefüllt“, nicht „richtig“.
 - Übernimm von der offiziellen Seite und heb den Link auf.
-- Schreib, was der Leser haben oder tun muss, nie, wie eure Seite arbeitet.
-- Ändere Ausgangstext und Übersetzungen zusammen.
+- Schreib, was der Leser haben oder tun muss, nie, wie deine Seite arbeitet.
+- Ändere Text und Übersetzungen zusammen. Besser: Gib Texten feste Schlüssel.
 - Prüf jede Seite in jeder Sprache mit einem Skript.
-- Lies den gespeicherten Datensatz, nicht den Bildschirm.
+- Lies die gespeicherten Daten, nicht den Bildschirm.
 - Kleine Stücke, jedes geprüft, auf gemeinsamen Daten.
 - Wenn das Werkzeug immer wieder scheitert, reparier das Werkzeug.
 - Gib deinem Scraper echte Beispielseiten und Tests.

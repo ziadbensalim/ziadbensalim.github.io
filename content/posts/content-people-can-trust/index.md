@@ -1,107 +1,103 @@
 ---
 title: "Content People Can Trust: 11 Rules for Filling a Catalogue"
 date: 2026-12-14
-description: "Expert tips for entering real content into a live catalogue: agree on what done means, copy from the official page, write what the reader must do, change the original and its translations together, read back what you saved, and fix the tool when it fights you."
+description: "Expert tips for putting real content into a live catalogue: agree on what done means, a tick is not proof, copy from the official page, write what the reader must do, change text and translations together, read back what you saved, and fix the tool when it fights you."
 tags: ["content", "data quality", "translation", "testing", "web architecture"]
 ---
 
-"Add a few entries and make sure everything is complete." That sounds like an afternoon of typing. It isn't.
+Filling a catalogue sounds like typing. It's not. People will plan their year around the dates you enter: when to send documents, which test to book, when to travel. One wrong date and someone misses a deadline.
 
-My task was to add preparatory colleges to a study catalogue. Each college got its admission rules, deadlines, documents, contacts and a few pages of useful text, in four languages, on a live database the whole team uses. Here are the rules I'd give anyone who has to fill a catalogue with content that people will act on.
+Here are the rules I use whenever I enter content that people will act on, plus the traps to watch out for. The examples come from adding preparatory colleges to a study catalogue in four languages.
 
 ## 1. Agree on what "done" means before you start
 
-The task said: *make sure all our programmes and universities are complete*. "All" turned out to mean about 2,600 entries. I had already planned a bulk import when the owner clarified: only the preparatory colleges, 23 of them.
+"Make sure everything is complete" can mean twenty entries or two thousand. If you guess, you either do too little or waste days on work nobody asked for.
 
-One question at the start would have saved a day of planning.
+**Example:** "all programmes" looked like about 2,600 entries. The owner meant only the 23 preparatory colleges. A bulk import was already planned by then.
 
-**Try this:** when a task says "all", ask which list it means and how many items that is. Write the answer into the ticket.
+**Try this:** when a task says "all", ask *which list* and *how many*. Write the answer into the ticket, so nobody has to remember it.
 
-## 2. A green tick only shows that the fields are filled in
+## 2. A tick is not proof
 
-The catalogue shows a score like "3 of 4 sections complete". Getting to 4/4 was easy. The real question was whether the information behind it was *correct*.
+Many tools show a score like "3 of 4 sections complete". That score only checks that fields are **filled in**. It can't know whether they're **right**.
 
-When I checked each college against its own website, I found one start date a week off, colleges listed with only a winter intake that also take students in summer, and missing contacts. Every one of those entries already had its ticks.
+**Example:** entries with a perfect 4/4 still had a start date a week off, a college listed with a winter start only (it also takes students in summer), and missing contacts.
 
-**Try this:** treat the score as a list of what to check, not as proof. For every entry, compare dates, intakes and contacts with the official source.
+**Try this:** treat the score as your to-do list, not as the finish line. For each entry, check the dates, start terms and contacts against the source.
 
-## 3. Copy from the official page, not from someone's summary
+## 3. Copy from the official page, not from a summary
 
-Aggregator sites, forums and old PDFs repeat each other's mistakes. The college's own page is the only source that changes when the rules change.
+Comparison sites, forums and old PDFs copy from each other, mistakes included. Only the institution's own page changes when its rules change.
 
-**Try this:** for each fact, keep the link you took it from. When two sources disagree, the official one wins, and the newest date on that page wins over older ones.
+**Try this:** keep the link next to every fact you enter. When two sources disagree, the official one wins, and on that page the newest date wins.
 
-## 4. Write what the reader must have or do, nothing about how you work behind the scenes
+## 4. Write what the reader must have or do, never how your side works
 
-Public text is easy to copy from the source as it is. But the source was written for a different reader. One FAQ answer I had written told students to email the college with their application number. That was true, but on our site it sent students around the service they came to use.
+Source text was written for a different reader. Copy it as it is and you may tell your users to go around you, or show how your service works behind the scenes. Neither belongs on a public page.
 
-The rule I now follow: **say what the reader must have or do** (documents, levels, tests, dates, costs). **Never say how our side handles it.** "Tell us by 30 September" instead of "Email this office with your file number."
+**Example:** an FAQ answer said "email the college with your application number". True, but on a site whose job is to handle that step for the student, it sent them somewhere else. It became "tell us by 30 September".
 
-**Try this:** before publishing, scan every page for words like *upload*, *portal*, *apply directly*, *email the office*. Each hit is either a fact the reader needs, or how somebody's process works. Keep the first and rewrite the second.
+**Try this:** public text says what the reader must **have** or **do**: documents, levels, tests, dates, costs. Before you publish, search your pages for words like *upload*, *portal*, *apply directly*, *email the office*. Keep the facts, rewrite the process.
 
-## 5. Change the original and its translations together
+## 5. Change the text and its translations together
 
-The site's translations are looked up by the **exact English sentence**. Change one word in English and the German, Spanish and Arabic pages quietly fall back to English. No error, no warning.
+Many sites find a translation by looking up the **exact original sentence**. Change one word in the original, and the other languages quietly show the original again. No error, no warning.
 
-**Try this:** whenever you change source text, change its translation entries in the same piece of work, and check one page in each language afterwards.
+**Try this:** treat a text change and its translation changes as one piece of work, and open one page per language afterwards. If you design the system yourself, give each text a fixed name (a *key*) instead of using the sentence itself as the key. Then fixing a typo doesn't break the translations.
 
-## 6. Search every page in every language for leftovers
+## 6. Check every page in every language, with a script
 
-After the content was in, I loaded all 92 pages (23 colleges × 4 languages) and listed every contact title still in English. There were 21, including a few I had written myself.
+Clicking through a few sample pages feels thorough, but the mistakes hide in the pages you didn't open.
 
-You won't find these by clicking around. A script that opens each page and compares the visible text against a list finds them in minutes.
+**Example:** a short script opened all 92 pages (23 colleges × 4 languages) and listed every contact title still in English. It found 21, some of them freshly written.
 
-**Try this:** check every page, not three sample pages. Anything you didn't look at is the thing that's still wrong.
+**Try this:** let a script open every page and compare what's visible against a list of words that shouldn't be there. It takes minutes and catches what your eyes skip.
 
-## 7. Read back what you saved
+## 7. Read back what you saved, not what you see
 
-Twice the screen looked right while the saved data wasn't:
+The screen shows what the editor **thinks** it has. The database (where the data is actually stored) is what visitors get. Those two can differ.
 
-- The editor added its placeholder text ("Add details for this section.") to the end of what I pasted.
-- A paste into a rich-text field added the new text *next to* the old one instead of replacing it.
+**Example:** an editor added its own placeholder text, "Add details for this section.", to the end of pasted content. Another time, pasting into a text box put the new text *next to* the old one instead of replacing it. Both looked fine on screen.
 
-Both looked fine at a glance. Both were obvious when I read the saved record.
+**Try this:** after each save, read the stored record (only read, never write) and compare it with what you meant to enter. "Saved" on the screen isn't the end of the check.
 
-**Try this:** after each save, read the record from the database (read-only) and compare it with what you meant to enter. Don't stop at "Saved".
+## 8. Small pieces, each checked, then the next
 
-## 8. One piece at a time, verified, then the next
+On a live database the whole team uses, there's no "undo everything". A big batch that goes wrong is a big mess that's hard to find.
 
-On a shared live database there's no "undo all". So I worked in small pieces: one college or one fix, save, read back, report, then ask before the next. It felt slow, but it meant that nothing I broke was ever more than one piece wide.
-
-**Try this:** make your pieces small enough that you can check each one completely. Never delete anything on shared data without asking first.
+**Try this:** work in pieces small enough to check fully: one entry or one fix. Save it, read it back, note it down, then start the next. And never delete anything on shared data without asking first.
 
 ## 9. When the tool fights you, fix the tool
 
-Halfway through, saving page content failed with "request validation failed". I could have found a workaround, like typing it differently or skipping that section. Instead I looked at what the editor sent: it gave new sections temporary IDs and section types the server didn't accept.
+If saving keeps failing, it's tempting to find a workaround: type it differently, skip the section. But the next person runs into the same wall.
 
-A small fix to the editor helped everyone who uses it after me, not just my entries.
+**Example:** saving page content failed with "request validation failed". The editor was sending temporary IDs and section names the server didn't accept. A small fix in the editor solved it for everyone, not just for one entry.
 
-**Try this:** if the same error comes back during data entry, stop typing and read the request. The bug is often in the tool, and fixing it is part of the job.
+**Try this:** when the same error comes back, stop typing and look at what the tool actually sends (your browser's network tab shows it). The bug is often in the tool, and fixing it is part of the job.
 
-## 10. Test your scraper against today's real pages
+## 10. Test your scraper with real pages from today
 
-I wanted to fill some fields from a public study database. The importer reported **zero** results without any error, because the site had changed its HTML a little (an extra wrapper and comment markers). After that fix, the importer still made mistakes:
+A *scraper* is a script that reads data from someone else's website. Websites change their layout without telling you, and a scraper doesn't crash when that happens. It just quietly finds nothing.
 
-- an expired deadline's "extended until" date was read as the real deadline;
-- university-wide deadlines gave winter-only programmes a summer intake.
+**Example:** an importer returned **zero** programmes with no error, because the site had added one extra wrapper around each title. Even after that fix it read an expired deadline's "extended until" date as the real deadline, and gave winter-only programmes a summer start.
 
-**Try this:** save a few real pages as test files and write tests that say what each one should produce. When the site changes, a failing test tells you, instead of a quiet zero.
+**Try this:** save a few real pages as test files and write down what each one should produce. When the site changes, a failing test warns you, instead of a silent zero.
 
-## 11. Leave a short trail of what changed and why
+## 11. Leave a trail: what changed, and why
 
-At the end, someone will ask: *did you only click Continue until everything was 4/4, or did you change content?* I could answer exactly: three colleges changed, here's what and why, the other twenty were already right.
+Sooner or later someone asks: "Did you actually change content, or just click until everything was complete?" A good answer is a table, not "I think so".
 
-**Try this:** keep a running note per piece: what you changed, the source, how you checked it. It turns "I think so" into a table.
+**Try this:** keep a short note for each piece: what you changed, where it came from, how you checked it. It costs a minute and makes every later question easy.
 
 ## The short version
 
 - Ask what "all" means before you start.
-- A tick means "filled in", not "correct". Check against the source.
+- A tick means "filled in", not "correct".
 - Copy from the official page and keep the link.
 - Write what the reader must have or do, never how your side works.
-- Change source text and its translations together.
+- Change text and translations together. Better: give texts fixed keys.
 - Check every page in every language with a script.
-- Read the saved record, not the screen.
+- Read the stored data, not the screen.
 - Small pieces, each checked, on shared data.
 - If the tool keeps failing, fix the tool.
 - Give your scraper real sample pages and tests.
